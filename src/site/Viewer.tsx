@@ -262,16 +262,20 @@ function Player({ video, place }: { video: Video; place: string }) {
         allow="autoplay; encrypted-media; fullscreen; picture-in-picture; screen-wake-lock"
         allowFullScreen
         onLoad={() => {
-          setReady(true);
           // YouTube не сообщает о старте без своего скрипта. Загрузку окна за просмотр не выдаём
-          if (!video.vk) return;
+          if (!video.vk) return setReady(true);
+          // Обложка держится, пока ролик не пошёл. Запрещён автозапуск: через 2,5 с покажем кнопку VK
+          window.setTimeout(() => setReady(true), 2500);
           loadVk()
             .then((VK) => {
               if (!frame.current) return;
               const p = VK.VideoPlayer(frame.current);
               p.on("started", started);
               p.on("timeupdate", (s) => {
-                if (s.time) started();
+                if (s.time) {
+                  setReady(true);
+                  started();
+                }
                 progress(s.time ?? 0, s.duration ?? 0);
               });
             })
