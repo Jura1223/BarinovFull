@@ -14,6 +14,8 @@ export type Video = {
   yt?: string;
   poster: string;
   title: string;
+  /** Просмотры крупной плашкой на кадре */
+  views?: string;
   /** Пропорции кадра: по умолчанию 9/16. */
   ratio?: "9/16" | "1/1" | "16/9";
 };
@@ -50,6 +52,7 @@ export type Project = {
   points: string[];
   shot?: { src: string; alt: string; ratio: string };
   stat?: { src: string; alt: string };
+  stat2?: { src: string; alt: string };
   extra?: { src: string; alt: string; caption: string };
   videos?: Video[];
   voice?: Voice;
@@ -62,7 +65,6 @@ export type Project = {
 export const contacts = {
   telegram: "https://t.me/yurabarinov",
   vk: "https://vk.ru/jurabarinov",
-  email: "jurabarinovceo@gmail.com",
   channel: "https://t.me/yurareels",
   /** Только для разметки поисковиков (sameAs). На страницах сайта ссылки на Kwork нет. */
   kwork: "https://kwork.ru/user/yurabarinov",
@@ -89,14 +91,12 @@ export const hero = {
     { value: "5+ лет", label: "в контенте" },
     { value: "8000+", label: "видео сделал" },
     { value: "800+ млн", label: "просмотров" },
-    { value: "1800+", label: "отзывов на Kwork" },
   ],
-  /** Настоящие скриншоты профиля: было и сейчас */
-  proof: {
-    href: "#vorontsov",
-    before: { src: "/images/profiles/vorontsov-before.webp", alt: "Профиль Игоря Воронцова до работы: 15,1 тысячи подписчиков", label: "Было 15 тыс." },
-    after: { src: "/images/profiles/vorontsov-now.webp", alt: "Профиль Игоря Воронцова сейчас: 742 тысячи подписчиков", label: "Сейчас 742 тыс." },
-  },
+  /** Числа из открытого профиля Kwork на 23.12.2026: 1866 положительных отзывов и 2890 выполненных заказов */
+  kwork: [
+    { value: "1800+", label: "отзывов на Kwork" },
+    { value: "2800+", label: "выполненных заказов" },
+  ],
 };
 
 /* ---------- С кем я работал ---------- */
@@ -108,8 +108,8 @@ const prof = (file: string, alt: string) => ({ src: `/images/profiles/${file}.we
 export const clients: Person[] = [
   { name: "Игорь Воронцов", role: "Эксперт по здоровью", subs: "742 тыс. подписчиков", profile: prof("vorontsov", "Instagram Игоря Воронцова: 742 тысячи подписчиков"), did: "Вырос с 15 до 730 тысяч за год", photo: "/images/people/vorontsov-color.webp", pos: "50% 20%", href: "#vorontsov" },
   { name: "Павел Воля", role: "Комик, телеведущий", subs: "14,5 млн подписчиков", profile: prof("volya", "Instagram Павла Воли: 14,5 миллиона подписчиков"), did: "Совместные коллаборации", photo: "/images/people/volya.webp", pos: "60% 0%", href: "https://www.instagram.com/pavelvolyaofficial/" },
-  { name: "Виталий Гогунский", role: "Актёр, Кузя из «Универа»", subs: "6,5 млн просмотров", did: "Набрали четыре ролика", photo: "/images/people/gogunsky-card.webp", pos: "60% 20%", href: "#gogunsky" },
-  { name: "Настасья Самбурская", role: "Актриса, певица", subs: "11,4 млн подписчиков", profile: prof("samburskaya", "Instagram Настасьи Самбурской: 11,4 миллиона подписчиков"), photo: "/images/people/samburskaya.webp", pos: "50% 15%", href: "https://www.instagram.com/samburskaya/" },
+  { name: "Виталий Гогунский", role: "Актёр, Кузя из «Универа»", subs: "6,5 млн просмотров", did: "Набрали наши ролики", photo: "/images/people/gogunsky-card.webp", pos: "60% 20%", href: "#gogunsky" },
+  { name: "Настасья Самбурская", role: "Актриса, певица", subs: "11,4 млн подписчиков", profile: prof("samburskaya", "Instagram Настасьи Самбурской: 11,4 миллиона подписчиков"), photo: "/images/people/samburskaya.webp", pos: "50% 30%", href: "https://www.instagram.com/samburskaya/" },
   { name: "Дарья Плужникова", role: "Участница шоу «Титаны»", subs: "3,6 млн подписчиков", profile: prof("pluzhnikova", "Instagram Дарьи Плужниковой: 3,6 миллиона подписчиков"), did: "Ролики на 20+ млн просмотров", photo: "/images/people/pluzhnikova.jpg", pos: "50% 10%", href: "#pluzhnikova" },
   { name: "Тамара Эйдельман**", role: "Историк", subs: "1,83 млн подписчиков", profile: prof("eidelman", "YouTube Тамары Эйдельман: 1,83 миллиона подписчиков"), did: "Shorts на 3,7+ млн просмотров", photo: "/images/people/eidelman.webp", pos: "50% 20%", href: "#eidelman" },
   { name: "Максим Вердикт", role: "Эксперт по отношениям", subs: "1,2 млн подписчиков", profile: prof("verdict", "YouTube Максима Вердикта: 1,2 миллиона подписчиков"), did: "Консультации по стратегии", photo: "/images/people/verdict-portrait.webp", pos: "50% 10%", href: "https://www.youtube.com/@МаксимВердикт" },
@@ -135,22 +135,22 @@ export const brands: { title: string; items: { name: string; logo?: string; word
   note: "Для HONOR делал рекламную интеграцию, для Яндекс Практикума промо, для телеканалов рекламные ролики и видеоконтент.",
 };
 
-/** Лента людей. Без photo карточка собирается из крупного имени. */
+/** Лента людей */
 export const alsoWorked: { title: string; people: Person[] } = {
   title: "И со многими другими",
   people: [
     { name: "Марита Плиева", role: "Блогер", photo: "/images/people/plieva-card.webp", subs: "6,5 млн подписчиков", profile: prof("plieva", "Instagram Мариты Плиевой: 6,5 миллиона подписчиков") },
     { name: "Владимир Сурдин", role: "Астроном, «Неземной подкаст»", photo: "/images/people/surdin.webp", subs: "924 тыс. подписчиков", profile: prof("surdin", "YouTube «Неземной подкаст Владимира Сурдина»: 924 тысячи подписчиков") },
-    { name: "Ирина Нельсон", role: "Солистка группы REFLEX", subs: "1,2 млн подписчиков", profile: prof("nelson", "Instagram Ирины Нельсон, REFLEX: 1,2 миллиона подписчиков") },
+    { name: "Ирина Нельсон", role: "Солистка группы REFLEX", photo: "/images/people/nelson.webp", subs: "1,2 млн подписчиков", profile: prof("nelson", "Instagram Ирины Нельсон, REFLEX: 1,2 миллиона подписчиков") },
     { name: "Егор Максимов", role: "Блогер, популярно о науке", photo: "/images/people/maximov.webp", subs: "459 тыс. подписчиков", profile: prof("maximov", "YouTube Егора Максимова: 459 тысяч подписчиков") },
     { name: "Алексей Савватеев", role: "Математик, «Маткульт-привет!»", photo: "/images/people/savvateev.webp", subs: "352 тыс. подписчиков", profile: prof("savvateev", "YouTube Алексея Савватеева: 352 тысячи подписчиков") },
     { name: "Андрей Алексин", role: "Певец, автор хитов", photo: "/images/people/aleksin.webp", subs: "38 тыс. подписчиков", profile: prof("aleksin", "YouTube Андрея Алексина: 38,2 тысячи подписчиков") },
     { name: "Станислав Дробышевский", role: "Антрополог", photo: "/images/people/drobyshevsky.webp", subs: "269 тыс. подписчиков", profile: prof("drobyshevsky", "YouTube Станислава Дробышевского: 269 тысяч подписчиков") },
     { name: "Валентина Мишина", role: "Бодибилдер из США, 3 раза выступала на «Олимпии»", photo: "/images/people/mishina.webp", subs: "250 тыс. подписчиков", profile: prof("mishina", "Instagram Валентины Мишиной: 250 тысяч подписчиков") },
     { name: "Вячеслав Дубынин", role: "Нейробиолог, профессор МГУ", photo: "/images/people/dubynin.webp", subs: "250 тыс. подписчиков", profile: prof("dubynin", "YouTube Вячеслава Дубынина: 250 тысяч подписчиков") },
-    { name: "Гарик Богомазов", role: "Певец и рэп-исполнитель, автор песен" },
+    { name: "Гарик Богомазов", role: "Певец, бывший солист группы «Отпетые мошенники»", photo: "/images/people/bogomazov.webp" },
     { name: "Алексей Семихатов", role: "Физик, ведущий «Вопроса науки»", photo: "/images/people/semikhatov.webp", subs: "136 тыс. подписчиков", profile: prof("semikhatov", "YouTube Алексея Семихатова: 136 тысяч подписчиков") },
-    { name: "Ася Казанцева**", role: "Научный журналист", photo: "/images/people/kazantseva.webp", profile: prof("kazantseva", "YouTube-канал Аси Казанцевой") },
+    { name: "Ася Казанцева**", role: "Научный журналист", photo: "/images/people/kazantseva.webp" },
   ],
 };
 
@@ -193,14 +193,14 @@ export const vorontsov: MainCase = {
   ],
 };
 
-export const gogunsky: MainCase & { links: { label: string; href: string }[]; linksTitle: string } = {
+export const gogunsky: MainCase & { shots: { src: string; alt: string; views: string }[] } = {
   id: "gogunsky",
   name: "Виталий Гогунский",
   role: "Артист, Кузя из «Универа», музыкант VIGO",
   photo: "/images/people/gogunsky-case.webp",
   story: ["Аудитория часто встречала Виталия хейтом, и его мысли просто не доходили. Мы поменяли сценарии, монтаж и подачу, чтобы люди услышали, что он на самом деле хочет сказать.", "Параллельно я вёл YouTube и остальные соцсети, готовил ролики к концертам и собирал единый стиль."],
   before: ["Под роликами было много хейтеров", "Подписчики уходили из Instagram*, Telegram и других соцсетей", "Никто не понимал, как через соцсети продавать билеты на концерты", "Не было маркетинговой стратегии, лид-магнитов и посадочной страницы", "Не было обложек и единого оформления"],
-  result: ["Монтаж и сценарии донесли мысли Виталия, и хейт превратился в живое обсуждение", "Четыре ролика собрали 6,5 млн просмотров", "Пришла новая аудитория, органические охваты выросли в три раза", "Появилась контент-стратегия под концерты: ролики прогревают и рекламируют", "Все соцсети в одном стиле"],
+  result: ["Монтаж и сценарии донесли мысли Виталия, и хейт превратился в живое обсуждение", "Ролики собрали 6,5 млн просмотров", "Пришла новая аудитория, органические охваты выросли в три раза", "Появилась контент-стратегия под концерты: ролики прогревают и рекламируют", "Все соцсети в одном стиле"],
   done: [
     "Вёл 7 соцсетей",
     "Построил контент-стратегию под концерты",
@@ -214,17 +214,16 @@ export const gogunsky: MainCase & { links: { label: string; href: string }[]; li
     "Коллаборации с ТНТ, Матч ТВ, Азаматом Мусагалиевым, Денисом Дороховым и Марией Кожевниковой",
   ],
   tiles: [
-    { value: "6,5 млн", label: "просмотров всего на четырёх роликах" },
+    { value: "6,5 млн", label: "просмотров собрали ролики" },
     { value: "х3", label: "выросли органические охваты" },
     { value: "82%+", label: "удержание на Reels" },
     { value: "7", label: "соцсетей вёл одновременно" },
   ],
-  linksTitle: "Посмотреть работы",
-  links: [
-    { label: "Пример 1", href: "https://www.instagram.com/p/DYxEg3BiXSR/" },
-    { label: "Пример 2", href: "https://www.instagram.com/p/DY4B-R3iKus/" },
-    { label: "Пример 3", href: "https://www.instagram.com/p/DY9nIeaoXyG/" },
-    { label: "Пример 4", href: "https://www.instagram.com/p/DYsejbXN0il/" },
+  shots: [
+    { src: "/images/previewsforvideo/gogunsky-1.webp", alt: "Reels Виталия Гогунского «Кто как обзывается»: 1,8 млн просмотров", views: "1,8 млн просмотров" },
+    { src: "/images/previewsforvideo/gogunsky-2.webp", alt: "Reels Виталия Гогунского «Подготовка к роли»: 602 тысячи просмотров", views: "602 тысячи просмотров" },
+    { src: "/images/previewsforvideo/gogunsky-3.webp", alt: "Reels Виталия Гогунского «Роль Кузи случайно»: 537 тысяч просмотров", views: "537 тысяч просмотров" },
+    { src: "/images/previewsforvideo/gogunsky-4.webp", alt: "Reels Виталия Гогунского «Вырвали из контекста»: 330 тысяч просмотров", views: "330 тысяч просмотров" },
   ],
 };
 
@@ -295,6 +294,7 @@ export const projects: Project[] = [
     caption: "просмотров набрал один ролик",
     points: ["Один ролик двух блогеров, сам продюсировал и монтировал"],
     stat: { src: "/images/profiles/plieva.webp", alt: "Instagram Мариты Плиевой: 6,5 млн подписчиков" },
+    stat2: { src: "/images/profiles/pluzhnikova.webp", alt: "Instagram Дарьи Плужниковой: 3,6 млн подписчиков" },
     shot: { src: "/images/cases/result-plieva1.webp", alt: "Совместный ролик с Маритой Плиевой: 24,8 млн просмотров", ratio: "691/1024" },
     links: [{ label: "Марита Плиева в Instagram*", href: "https://www.instagram.com/marita_plieva/" }],
   },
@@ -419,19 +419,19 @@ export const projects: Project[] = [
 
 /* ---------- Примеры работ ---------- */
 
-/** Лента открывается на третьем ролике: так по бокам видны соседи и понятно, что её можно листать. */
+/** Лента открывается на втором ролике: так по бокам видны соседи и понятно, что её можно листать. */
 export const works: Video[] = [
-  { vk: VK + "49", poster: P + "example11.webp", title: "Ролик для канала Скидона" },
-  { vk: VK + "34", poster: P + "example3.webp", title: "Как хрущёвки изменили жизнь" },
+  { vk: VK + "49", poster: P + "example11.webp", title: "Ролик для канала Скидона", views: "16 млн" },
   { vk: VK + "38", poster: P + "example9.webp", title: "Боюсь перекачаться", ratio: "1/1" },
-  { vk: VK + "45", poster: P + "example6.webp", title: "Ролик о вейпах" },
-  { vk: VK + "50", poster: P + "example2.webp", title: "Последние часы Гитлера" },
-  { vk: VK + "47", poster: P + "example5.webp", title: "Откуда берётся гомофобия" },
-  { vk: "-220903431_456239159", poster: P + "example1.webp", title: "Как прочитать ваши желания по глазам" },
+  { vk: VK + "34", poster: P + "example3.webp", title: "Как хрущёвки изменили жизнь", views: "3,1 млн" },
+  { vk: VK + "45", poster: P + "example6.webp", title: "Ролик о вейпах", views: "4,4 млн" },
+  { vk: VK + "50", poster: P + "example2.webp", title: "Последние часы Гитлера", views: "3,1 млн" },
+  { vk: VK + "47", poster: P + "example5.webp", title: "Откуда берётся гомофобия", views: "2,2 млн" },
+  { vk: "-220903431_456239159", poster: P + "example1.webp", title: "Как прочитать ваши желания по глазам", views: "563 тыс." },
   { vk: "-225790566_456239190", poster: P + "example13.webp", title: "Чувствую тупым себя на английском" },
-  { vk: VK + "42", poster: P + "example4.webp", title: "Кровавое SPA" },
-  { vk: VK + "48", poster: P + "example7.webp", title: "Хватит скрывать археи" },
-  { vk: VK + "37", poster: P + "example8.webp", title: "Эксперимент с веществами" },
+  { vk: VK + "42", poster: P + "example4.webp", title: "Кровавое SPA", views: "2 млн" },
+  { vk: VK + "48", poster: P + "example7.webp", title: "Хватит скрывать археи", views: "1,3 млн" },
+  { vk: VK + "37", poster: P + "example8.webp", title: "Эксперимент с веществами", views: "982 тыс." },
   { vk: VK + "39", poster: P + "example10.webp", title: "Самый необычный дом в мире" },
   { yt: "guDOIIA7-Sc", poster: P + "example12.webp", title: "Микродозинг работает или нет? Выпуск для YouTube", ratio: "16/9" },
 ];
@@ -454,11 +454,17 @@ export const reviews: Review[] = [
   { type: "shot", name: "Карина", role: "Маникюр", quote: "у меня даже клиенты сейчас смотрят в соцсетях, видят мои видео, говорят, вот это классно", src: "/images/reviews/review5.webp", ratio: "900/950" },
   { type: "shot", name: "Тамара Эйдельман**", role: "Историк", quote: "Спасибо большое, Юрий! За качественную работу! :-)", src: "/images/cases/eidelman.webp", ratio: "985/400" },
   { type: "shot", name: "Дарья Плужникова", role: "Участница шоу «Титаны»", src: "/images/reviews/review2.webp", ratio: "900/1050" },
-  { type: "shot", name: "Съёмка рилсов", role: "Совместный съёмочный день", src: "/images/cases/review-extra-1.webp", ratio: "768/1238" },
-  { type: "shot", name: "Созвон с Игорем Воронцовым", role: "Рабочий созвон", src: "/images/cases/review-extra-2.webp", ratio: "468/646" },
   { type: "shot", name: "Денис Дегтярёв", role: "Учитель английского", src: "/images/reviews/review1.webp", ratio: "396/639" },
   { type: "shot", name: "Макс", role: "Психология", src: "/images/reviews/review6.webp", ratio: "900/1118" },
   { type: "shot", name: "Дарья Черняк", role: "Фитнес-тренер", src: "/images/cases/chernyak.webp", ratio: "1124/1192" },
+];
+
+/** Отзывы из открытого профиля на Kwork. Текст авторов сохранён, длинные сокращены многоточием. Новый отзыв: добавить строку. */
+export const kworkReviews: { nick: string; text: string }[] = [
+  { nick: "lesene", text: "Отдали предпочтение Юрию и ни на секунду не пожалели. Впечатлили чёткость, скорость и высокий профессионализм в работе… Юрий справился всего за 8 часов! Другие кандидаты даже не были готовы взяться за проект с такими сроками." },
+  { nick: "NoDmAl", text: "Обращаюсь к Юре уже не первый раз… Юра не только реализовал мою задумку, но и дополнил её собственными творческими решениями, учёл все пожелания и мелкие детали. Результат превзошёл ожидания!" },
+  { nick: "santazvonarev1234", text: "Из 15 минутного видео получилось всего 42 секунды, и при этом удалось сохранить всю суть. Смотреть очень интересно… Ничего лишнего - все сделано аккуратно, качественно и с отличным чувством меры." },
+  { nick: "fevral_10", text: "Очень хороший профессионал. Вежливый исполнительный. Спасибо большое за вашу работу. Будем всегда сотрудничать с вами" },
 ];
 
 /* ---------- Услуги ---------- */
@@ -544,12 +550,22 @@ export const process = {
   ],
 };
 
+/** Живые фото с работы. Новое фото: файл в public/images/cases и строка здесь. */
+export const backstage: { title: string; items: { src: string; alt: string; caption: string; ratio: string }[] } = {
+  title: "Работаю вместе с вами",
+  items: [
+    { src: "/images/cases/review-extra-1.webp", alt: "Юрий Баринов на совместной съёмке рилсов", caption: "Съёмка рилсов", ratio: "768/1238" },
+    { src: "/images/cases/review-extra-2.webp", alt: "Рабочий созвон Юрия Баринова с Игорем Воронцовым", caption: "Созвон с Игорем Воронцовым", ratio: "468/646" },
+    { src: "/images/cases/panchin-call.webp", alt: "Созвон Юрия Баринова с Александром Панчиным и Егором Максимовым", caption: "Созвон с Александром Панчиным и Егором Максимовым", ratio: "420/1289" },
+  ],
+};
+
 /* ---------- Вопросы ---------- */
 
 export type QA = { q: string; a: string };
 
 export const faq: QA[] = [
-  { q: "С чего начать?", a: "Напишите мне в Telegram, ВКонтакте или на почту. Расскажите, чем занимаетесь и чего хотите от контента. Созвонимся, разберём нишу и цель, и я предложу формат работы." },
+  { q: "С чего начать?", a: "Напишите мне в Telegram или ВКонтакте. Расскажите, чем занимаетесь и чего хотите от контента. Созвонимся, разберём нишу и цель, и я предложу формат работы." },
   { q: "Сколько это стоит?", a: "Зависит от задачи: сколько роликов, какой длины, нужны ли сценарии, съёмка и ведение соцсетей. Напишите, что нужно, и я назову стоимость под ваш проект." },
   { q: "У меня маленький блог. Возьмётесь?", a: "Да, беру, и с полного нуля тоже. Игорь Воронцов начинал примерно с 15 тысяч подписчиков, а через год у него было больше 730 тысяч." },
   { q: "Можно заказать только монтаж или только стратегию?", a: "Можно. Для монтажа пришлите исходники, соберу Reels, Shorts, длинное видео для YouTube или рекламу, при необходимости с обложками. Стратегию тоже делаю отдельно: дальше работаете по ней сами или вместе со мной." },

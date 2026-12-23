@@ -272,8 +272,8 @@
 975
 ],
 "/images/previewsforvideo/example11.webp": [
-288,
-510
+576,
+1020
 ],
 "/images/previewsforvideo/example12.webp": [
 720,
@@ -448,84 +448,84 @@
 1000
 ],
 "/images/profiles/surdin.webp": [
-760,
-399
+600,
+178
 ],
 "/images/profiles/savvateev.webp": [
-760,
-399
+600,
+123
 ],
 "/images/profiles/semikhatov.webp": [
-760,
-336
+600,
+178
 ],
 "/images/profiles/dubynin.webp": [
-760,
-336
+600,
+178
 ],
 "/images/profiles/drobyshevsky.webp": [
-760,
-399
+600,
+178
 ],
 "/images/profiles/maximov.webp": [
-760,
-336
+600,
+178
 ],
 "/images/profiles/aleksin.webp": [
-760,
-336
+600,
+178
 ],
 "/images/profiles/anthony.webp": [
-760,
-336
+600,
+178
 ],
 "/images/profiles/eidelman.webp": [
-760,
-336
+600,
+152
 ],
 "/images/profiles/panchin.webp": [
-760,
-336
+600,
+178
 ],
 "/images/profiles/kurpatov.webp": [
-760,
-336
+600,
+178
 ],
 "/images/profiles/verdict.webp": [
-760,
-172
+600,
+181
 ],
 "/images/profiles/kazantseva.webp": [
 760,
 174
 ],
 "/images/profiles/samburskaya.webp": [
-760,
-216
+600,
+244
 ],
 "/images/profiles/mishina.webp": [
-760,
-216
+600,
+220
 ],
 "/images/profiles/volya.webp": [
-760,
-216
+600,
+223
 ],
 "/images/profiles/plieva.webp": [
-760,
-216
+600,
+253
 ],
 "/images/profiles/britva.webp": [
-760,
-216
+600,
+266
 ],
 "/images/profiles/nelson.webp": [
 562,
 260
 ],
 "/images/profiles/vorontsov.webp": [
-760,
-224
+600,
+227
 ],
 "/images/cases/vorontsov-now.webp": [
 1056,
@@ -536,8 +536,8 @@
 331
 ],
 "/images/profiles/pluzhnikova.webp": [
-598,
-316
+600,
+174
 ],
 "/images/profiles/chernyak.webp": [
 292,
@@ -581,7 +581,7 @@
 ],
 "/images/people/samburskaya.webp": [
 560,
-627
+628
 ],
 "/images/people/plieva-card.webp": [
 460,
@@ -598,5 +598,29 @@
 "/images/people/volya.webp": [
 560,
 430
+],
+"/images/people/bogomazov.webp": [
+560,
+627
+],
+"/images/people/nelson.webp": [
+560,
+627
+],
+"/images/previewsforvideo/gogunsky-1.webp": [
+348,
+532
+],
+"/images/previewsforvideo/gogunsky-2.webp": [
+337,
+516
+],
+"/images/previewsforvideo/gogunsky-3.webp": [
+347,
+531
+],
+"/images/previewsforvideo/gogunsky-4.webp": [
+344,
+526
 ]
 }

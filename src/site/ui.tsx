@@ -15,7 +15,6 @@ const STROKES = {
   right: "M9 4l8 8-8 8",
   out: "M7 17L17 7M8 7h9v9",
   chevron: "M5 9l7 7 7-7",
-  mail: "M3 6h18v12H3zM3 7l9 7 9-7",
 };
 export function Icon({ name, className = "" }: { name: keyof typeof STROKES | "play" | "pause" | "telegram" | "vk"; className?: string }) {
   const fill = { play: "M7 4.5v15l13-7.5z", pause: "M7 5h3.6v14H7zM13.4 5H17v14h-3.6z", telegram: telegramPath, vk: vkPath } as Record<string, string>;
@@ -61,7 +60,6 @@ export function Out({ href, children, goal }: { href: string; children: ReactNod
 export const contactLinks = [
   { label: "Telegram", value: "@yurabarinov", href: contacts.telegram, icon: "telegram" as const, goal: "tg_contacts" },
   { label: "ВКонтакте", value: "vk.ru/jurabarinov", href: contacts.vk, icon: "vk" as const, goal: "vk_click" },
-  { label: "Почта", value: contacts.email, href: `mailto:${contacts.email}`, icon: "mail" as const, goal: "email_click" },
 ];
 
 /* ---------- Превью видео и скриншоты ---------- */
@@ -78,6 +76,7 @@ export function Thumb({ video, list, place, hint, className = "" }: { video: Vid
   return (
     <button type="button" className={`thumb ${className}`} data-cursor="Смотреть" onClick={() => open(slides, slides.indexOf(video), place)} aria-label={`Смотреть: ${video.title}`}>
       <Img src={video.poster} alt={video.title} />
+      {video.views && <span className="views">{video.views} просмотров</span>}
       {hint && <span className="hint">{hint}</span>}
       <span className="play" aria-hidden>
         <Icon name="play" />

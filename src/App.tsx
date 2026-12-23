@@ -3,7 +3,7 @@ import { about, daryaCase, servicePages, type ServicePage } from "@/content/page
 import { hero } from "@/content/site";
 import { href } from "@/lib/paths";
 import { BackHome, Frame } from "@/site/Frame";
-import { Hero } from "@/site/Hero";
+import { Facts, Hero } from "@/site/Hero";
 import { Brands, Cases, Clients, Faq, People, Process, Projects, Reviews, Services, Works } from "@/site/sections";
 import { Icon, TgButton } from "@/site/ui";
 
@@ -142,14 +142,7 @@ function About() {
             ))}
           </div>
           <div>
-            <dl className="facts static">
-              {hero.facts.map((f) => (
-                <div key={f.label}>
-                  <dt>{f.label}</dt>
-                  <dd>{f.value}</dd>
-                </div>
-              ))}
-            </dl>
+            <Facts className="static" />
             <p className="fine">{a.numbersNote}</p>
           </div>
         </div>

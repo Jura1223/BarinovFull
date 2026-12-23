@@ -1,5 +1,5 @@
 import { drafts, hero } from "@/content/site";
-import { Icon, Img, TgButton } from "./ui";
+import { Icon, TgButton } from "./ui";
 
 export function Hero() {
   return (
@@ -59,24 +59,24 @@ export function Hero() {
           </div>
         </div>
 
-        <a className="hero-proof" href={hero.proof.href} data-cursor="Открыть кейс">
-          {[hero.proof.before, hero.proof.after].map((x) => (
-            <span key={x.src}>
-              <small>{x.label}</small>
-              <Img src={x.src} alt={x.alt} />
-            </span>
-          ))}
-        </a>
-
-        <dl className="facts">
-          {hero.facts.map((f) => (
-            <div key={f.label}>
-              <dt>{f.label}</dt>
-              <dd>{f.value}</dd>
-            </div>
-          ))}
-        </dl>
+        <Facts />
       </div>
     </section>
+  );
+}
+
+/** Главные цифры. Отзывы и заказы на Kwork стоят парой через оранжевую черту. */
+export function Facts({ className = "" }: { className?: string }) {
+  const cell = (f: { value: string; label: string }) => (
+    <div key={f.label}>
+      <dt>{f.label}</dt>
+      <dd>{f.value}</dd>
+    </div>
+  );
+  return (
+    <div className={`facts ${className}`}>
+      <dl>{hero.facts.map(cell)}</dl>
+      <dl className="facts-kwork">{hero.kwork.map(cell)}</dl>
+    </div>
   );
 }

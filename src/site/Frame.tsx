@@ -16,7 +16,7 @@ const nav = [
   { label: "Обо мне", to: "/about/" },
 ];
 
-/** Общий каркас всех страниц: шапка, контакты, подвал, липкая кнопка, просмотрщик. */
+/** Общий каркас всех страниц: шапка с кнопкой Telegram, контакты, подвал, просмотрщик. */
 export function Frame({ slug, children, contactDraft }: { slug: string; children: ReactNode; contactDraft?: string }) {
   useReveal();
   useHashInDetails();
@@ -30,7 +30,6 @@ export function Frame({ slug, children, contactDraft }: { slug: string; children
       <main id="main">{children}</main>
       <Contact draft={contactDraft} />
       <Footer slug={slug} />
-      <Sticky home={slug === ""} />
       <CursorLabel />
     </ViewerProvider>
   );
@@ -99,7 +98,7 @@ function Header({ slug }: { slug: string }) {
       <div className="rail header-row">
         <a href={href("/")} className="logo" aria-label="Юра Баринов, контент-продюсер, на главную">
           Юра Баринов
-          <small>контент-продюсер</small>
+          <small>Контент-продюсер</small>
         </a>
         <nav className="nav" aria-label="Разделы сайта">
           {nav.map((n) => (
@@ -109,7 +108,7 @@ function Header({ slug }: { slug: string }) {
           ))}
         </nav>
         <TgButton goal="tg_header" draft={drafts.project} kind="ghost" className="header-cta">
-          Обсудить проект
+          <span className="only-wide">Связаться в&nbsp;</span>Telegram
         </TgButton>
         <button ref={burger} type="button" className="burger" aria-expanded={open} aria-controls="menu" aria-label={open ? "Закрыть меню" : "Открыть меню"} onClick={() => setOpen((v) => !v)}>
           <i />
@@ -127,9 +126,6 @@ function Header({ slug }: { slug: string }) {
             </a>
           ))}
         </nav>
-        <TgButton goal="tg_header" detail="menu" draft={drafts.project}>
-          Обсудить проект
-        </TgButton>
       </div>
     </header>
   );
@@ -148,7 +144,7 @@ function Contact({ draft = drafts.project }: { draft?: string }) {
           <ul className="contact-links">
             {contactLinks.map((c) => (
               <li key={c.label}>
-                <a href={c.href} {...(c.icon === "mail" ? {} : { target: "_blank", rel: "noopener noreferrer" })} onClick={() => track(c.goal)}>
+                <a href={c.href} target="_blank" rel="noopener noreferrer" onClick={() => track(c.goal)}>
                   <Icon name={c.icon} />
                   <span>
                     <small>{c.label}</small>
@@ -202,41 +198,6 @@ function Footer({ slug }: { slug: string }) {
         {settings.metrikaId && <p className="fine">Сайт использует Яндекс Метрику и файлы cookie, чтобы считать посещения.</p>}
       </div>
     </footer>
-  );
-}
-
-/** Липкая панель на телефоне. Прячется на первом экране и у контактов. */
-function Sticky({ home }: { home: boolean }) {
-  const [on, setOn] = useState(false);
-  useEffect(() => {
-    let atContact = false;
-    const paint = () => setOn(scrollY > innerHeight * 0.75 && !atContact);
-    const io = new IntersectionObserver(([e]) => {
-      atContact = e.isIntersecting;
-      paint();
-    });
-    const el = document.getElementById("contact");
-    if (el) io.observe(el);
-    addEventListener("scroll", paint, { passive: true });
-    return () => {
-      io.disconnect();
-      removeEventListener("scroll", paint);
-    };
-  }, []);
-  return (
-    <div className={`sticky ${on ? "on" : ""}`} inert={!on}>
-      <TgButton goal="tg_sticky" draft={drafts.project}>
-        Написать в Telegram
-      </TgButton>
-      {home ? (
-        <a className="btn line" href="#works" aria-label="Смотреть видеоработы">
-          <Icon name="play" />
-          <span>Видео</span>
-        </a>
-      ) : (
-        <BackHome className="btn line" short />
-      )}
-    </div>
   );
 }
 

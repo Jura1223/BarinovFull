@@ -59,7 +59,6 @@ function structuredData(p: PageMeta) {
     description: "Контент-продюсер: стратегия, сценарии, монтаж Reels, Shorts и YouTube, развитие личного бренда экспертов, блогеров и компаний.",
     url: home,
     image: `${SITE_URL}/og-image.jpg`,
-    email: "mailto:" + contacts.email,
     sameAs: [contacts.telegram, contacts.vk, contacts.kwork, contacts.channel],
     knowsAbout: ["контент-продюсирование", "Reels", "YouTube Shorts", "монтаж видео", "личный бренд", "контент-стратегия", "сценарии для коротких видео"],
   };

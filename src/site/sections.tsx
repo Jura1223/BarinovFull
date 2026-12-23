@@ -1,13 +1,14 @@
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import {
   alsoWorked,
+  backstage,
   brands,
   butuzov,
   chernyak,
   clients,
-  drafts,
   extraServices,
   gogunsky,
+  kworkReviews,
   process,
   projects,
   reviews,
@@ -25,7 +26,7 @@ import { settings } from "@/content/settings";
 import { track } from "@/lib/analytics";
 import { href } from "@/lib/paths";
 import type { Slide } from "./Viewer";
-import { Icon, Img, Out, Shot, TgButton, Thumb, VoicePlayer } from "./ui";
+import { Icon, Img, Out, Shot, Thumb, VoicePlayer } from "./ui";
 
 /* ---------- С кем я работал ---------- */
 
@@ -34,17 +35,9 @@ function PersonCard({ p }: { p: Person }) {
   const out = p.href?.startsWith("http");
   const body = (
     <>
-      {p.photo ? (
-        <span className="person-photo">
-          <Img src={p.photo} alt={`${p.name}, ${p.role}`} style={{ objectPosition: p.pos } as CSSProperties} />
-        </span>
-      ) : (
-        <span className="person-type" aria-hidden>
-          {p.name.split(" ").map((w) => (
-            <span key={w}>{w}</span>
-          ))}
-        </span>
-      )}
+      <span className="person-photo">
+        <Img src={p.photo!} alt={`${p.name}, ${p.role}`} style={{ objectPosition: p.pos } as CSSProperties} />
+      </span>
       <span className="person-text">
         <b className="name">{p.name}</b>
         <span>{p.role}</span>
@@ -82,43 +75,43 @@ export function Clients() {
   );
 }
 
-/** Лента людей во всю ширину. Едет вместе с прокруткой страницы, её можно листать пальцем, мышкой и стрелками. */
+/** Лента людей во всю ширину. На телефоне карточка всегда встаёт по центру, по бокам видны соседи. */
 export function People() {
-  const { ref, go } = useStrip();
-  const track = useRef<HTMLUListElement>(null);
-  useEffect(() => {
-    if (!document.documentElement.classList.contains("fx")) return;
-    const box = ref.current!;
-    let raf = 0;
-    const paint = () => {
-      raf = 0;
-      const b = box.getBoundingClientRect();
-      if (b.bottom < -200 || b.top > innerHeight + 200) return;
-      const k = Math.min(1, Math.max(0, (innerHeight - b.top) / (innerHeight + b.height)));
-      track.current!.style.transform = `translate3d(${((0.5 - k) * Math.min(260, innerWidth * 0.3)).toFixed(1)}px,0,0)`;
-    };
-    const on = () => (raf ||= requestAnimationFrame(paint));
-    paint();
-    addEventListener("scroll", on, { passive: true });
-    return () => {
-      removeEventListener("scroll", on);
-      cancelAnimationFrame(raf);
-    };
-  }, [ref]);
+  const { ref, go } = useStrip(1);
   return (
     <div className="people">
       <h3 className="t2 rv">{alsoWorked.title}</h3>
-      <div className="people-strip" ref={ref} tabIndex={0} role="group" aria-label="Люди, с которыми работал">
-        <ul ref={track}>
+      <SwipeHint />
+      <div className="strip-wrap">
+        <div className="people-strip" ref={ref} tabIndex={0} role="group" aria-label="Люди, с которыми работал">
           {alsoWorked.people.map((p) => (
-            <li key={p.name}>
-              <PersonCard p={p} />
-            </li>
+            <PersonCard key={p.name} p={p} />
           ))}
-        </ul>
+        </div>
+        <Arrows go={go} what="Люди" />
+        <StripBar />
       </div>
-      <Arrows go={go} what="Люди" />
     </div>
+  );
+}
+
+/** Подсказка для телефона: карточки листаются вбок */
+function SwipeHint() {
+  return (
+    <p className="swipe" aria-hidden>
+      <Icon name="left" />
+      Листайте вбок
+      <Icon name="right" />
+    </p>
+  );
+}
+
+/** Полоска под лентой: видно, сколько ещё впереди. Положение задаёт useStrip. */
+function StripBar() {
+  return (
+    <span className="strip-bar" aria-hidden>
+      <i />
+    </span>
   );
 }
 
@@ -211,64 +204,48 @@ const proofs: Slide[] = [
   { image: "/images/cases/vorontsov-now.webp", title: "Профиль Игоря Воронцова сейчас: 742 тысячи подписчиков, подписаны horsewhitehorse и vladtopalovofficial", ratio: "1056/976" },
 ];
 
-/** Рост подписчиков: два столбца в одном масштабе. Число справа досчитывает, пока столбец растёт. */
+/** Рост подписчиков: обычный столбчатый график со шкалой. Известны две точки, поэтому и столбцов два. */
 function Growth() {
   const box = useRef<HTMLDivElement>(null);
-  const num = useRef<HTMLElement>(null);
   useEffect(() => {
     const el = box.current!;
-    if (!document.documentElement.classList.contains("fx")) return;
-    let raf = 0;
     const io = new IntersectionObserver(
       ([e]) => {
         if (!e.isIntersecting) return;
         io.disconnect();
         el.classList.add("in");
-        const t0 = performance.now();
-        const step = (t: number) => {
-          const k = Math.min(1, (t - t0) / 1900);
-          const v = 15 + 715 * (1 - Math.pow(1 - k, 3));
-          if (num.current) num.current.textContent = `${Math.round(v)}${k === 1 ? "+" : ""}`;
-          if (k < 1) raf = requestAnimationFrame(step);
-        };
-        raf = requestAnimationFrame(step);
       },
       { threshold: 0.35 },
     );
     io.observe(el);
-    return () => {
-      io.disconnect();
-      cancelAnimationFrame(raf);
-    };
+    return () => io.disconnect();
   }, []);
+  const max = 800;
   return (
     <div className="card growth" ref={box}>
-      <p className="growth-say">
-        Начали с <b>15 тысяч</b> подписчиков, а через год стало <b>больше 730 тысяч</b>
-      </p>
-      <div className="bars">
-        <div className="bar from">
-          <b className="num">
-            15 <small>тысяч</small>
-          </b>
-          <i style={{ height: "2.05%" }} />
+      <p className="growth-say">Подписчики в Instagram* за год</p>
+      <div className="chart" role="img" aria-label="График: было 15 тысяч подписчиков, через год стало больше 730 тысяч">
+        <div className="plot" aria-hidden>
+          {[0, 200, 400, 600, 800].map((v) => (
+            <span key={v} className="grid" style={{ bottom: `${(v / max) * 100}%` }}>
+              {v ? `${v} тыс.` : "0"}
+            </span>
+          ))}
+          <div className="col" style={{ height: `${(15 / max) * 100}%` }}>
+            <b className="num">15 тыс.</b>
+            <i />
+          </div>
+          <div className="col to" style={{ height: `${(730 / max) * 100}%` }}>
+            <b className="num">730+ тыс.</b>
+            <i />
+          </div>
+        </div>
+        <div className="axis" aria-hidden>
           <span>Было</span>
-        </div>
-        <div className="bar-mid" aria-hidden>
-          <svg viewBox="0 0 120 200" preserveAspectRatio="none">
-            <path d="M4 190 C60 186 76 120 112 14" pathLength="1" />
-          </svg>
-          <span>за год</span>
-        </div>
-        <div className="bar to">
-          <b className="num">
-            <span ref={num}>730+</span> <small>тысяч</small>
-          </b>
-          <i />
-          <span>Стало</span>
+          <span>Через год</span>
         </div>
       </div>
-      <p className="muted growth-note">Это только Instagram*. Рост в 48 раз за год, без рекламы и таргета.</p>
+      <p className="muted growth-note">Рост в 48 раз, без рекламы и таргета.</p>
       <div className="proof">
         {proofs.map((p, i) => "image" in p && (
           <figure key={p.image}>
@@ -329,15 +306,16 @@ export function Cases() {
         <article id={g.id} className="case">
           <CaseHead c={g} />
           <Tiles c={g} />
-          <div className="examples">
-            <h4 className="sub">{g.linksTitle}</h4>
-            <p className="outs">
-              {g.links.map((l) => (
-                <Out key={l.href} href={l.href}>
-                  {l.label}
-                </Out>
-              ))}
-            </p>
+          <h4 className="sub">Ролики Виталия</h4>
+          <div className="strip">
+            {g.shots.map((x) => (
+              <figure key={x.src}>
+                <span className="thumb still">
+                  <Img src={x.src} alt={x.alt} />
+                </span>
+                <figcaption>{x.views}</figcaption>
+              </figure>
+            ))}
           </div>
           <BeforeAfter c={g} />
           <Done c={g} />
@@ -412,14 +390,9 @@ export function Services() {
           <div>
             <h3 className="t1">{main.title}</h3>
             <p className="lead">{main.short}</p>
-            <div className="case-cta">
-              <TgButton goal="tg_service" detail={main.goal} draft={main.draft}>
-                {main.cta}
-              </TgButton>
-              <a className="btn line" href={href(main.page!)}>
-                Подробнее об услуге
-              </a>
-            </div>
+            <a className="btn line" href={href(main.page!)}>
+              Подробнее об услуге
+            </a>
           </div>
           <ul className="ticks">
             {main.items.map((i) => (
@@ -441,16 +414,11 @@ export function Services() {
                     <li key={i}>{i}</li>
                   ))}
                 </ul>
-                <div className="case-cta">
-                  <TgButton goal="tg_service" detail={s.goal} draft={s.draft}>
-                    {s.cta}
-                  </TgButton>
-                  {s.page && (
-                    <a className="btn line" href={href(s.page)}>
-                      Подробнее об услуге
-                    </a>
-                  )}
-                </div>
+                {s.page && (
+                  <a className="btn line" href={href(s.page)}>
+                    Подробнее об услуге
+                  </a>
+                )}
               </div>
             </details>
           ))}
@@ -485,7 +453,7 @@ function ProjectCard({ p, full = false }: { p: Project; full?: boolean }) {
         </ul>
         {p.quote && <blockquote>«{p.quote}»</blockquote>}
         {p.voice && <VoicePlayer voice={p.voice} name={p.name} />}
-        {p.stat && <Img src={p.stat.src} alt={p.stat.alt} className="profile" />}
+        {[p.stat, p.stat2].map((x) => x && <Img key={x.src} src={x.src} alt={x.alt} className="profile" />)}
         {full && p.extra && (
           <figure className="project-extra">
             <Img src={p.extra.src} alt={p.extra.alt} />
@@ -544,7 +512,7 @@ function useStrip(startAt = 0) {
 
   useEffect(() => {
     const el = ref.current!;
-    const kids = () => [...(el.querySelector(":scope > ul") ?? el).children] as HTMLElement[];
+    const kids = () => [...el.children] as HTMLElement[];
     const mid = (k: HTMLElement) => k.offsetLeft + k.offsetWidth / 2;
     if (startAt) el.scrollLeft = mid(kids()[startAt]) - el.clientWidth / 2;
     let raf = 0;
@@ -554,6 +522,7 @@ function useStrip(startAt = 0) {
       let best = 0;
       kids().forEach((k, i, a) => Math.abs(mid(k) - c) < Math.abs(mid(a[best]) - c) && (best = i));
       setActive(best);
+      el.parentElement!.style.setProperty("--p", String(el.scrollLeft / Math.max(1, el.scrollWidth - el.clientWidth)));
     };
     const on = () => (raf ||= requestAnimationFrame(paint));
     paint();
@@ -608,7 +577,7 @@ function useStrip(startAt = 0) {
 
   const go = (d: number) => {
     const el = ref.current!;
-    const all = (el.querySelector(":scope > ul") ?? el).children;
+    const all = el.children;
     const k = all[Math.min(all.length - 1, Math.max(0, active + d))] as HTMLElement;
     el.scrollTo({ left: k.offsetLeft + k.offsetWidth / 2 - el.clientWidth / 2, behavior: "smooth" });
   };
@@ -648,7 +617,7 @@ function useSeen(goal: string) {
 /* ---------- Примеры работ: монтажная лента ---------- */
 
 export function Works() {
-  const { ref, active, go } = useStrip(2);
+  const { ref, active, go } = useStrip(1);
   const seen = useSeen("works_view");
   return (
     <section id="works" className="block works" ref={seen}>
@@ -659,12 +628,12 @@ export function Works() {
       <div className="timeline">
         <div className="film" ref={ref} tabIndex={0} role="group" aria-label="Лента видеоработ">
           {works.map((v, i) => (
-            <Thumb key={v.title} video={v} list={works} place="works" hint={i === 2 ? "Нажмите, чтобы посмотреть" : undefined} className={`${i === active ? "active" : ""} ${v.ratio === "16/9" ? "wide" : ""}`} />
+            <Thumb key={v.title} video={v} list={works} place="works" hint={i === 1 ? "Нажмите, чтобы посмотреть" : undefined} className={`${i === active ? "active" : ""} ${v.ratio === "16/9" ? "wide" : ""}`} />
           ))}
         </div>
         <i className="needle" aria-hidden />
+        <Arrows go={go} what="Работы" />
       </div>
-      <Arrows go={go} what="Работы" />
     </section>
   );
 }
@@ -696,14 +665,29 @@ export function Reviews() {
     <section id="reviews" className="block reviews" ref={seen}>
       <div className="rail strip-head">
         <h2 className="t1 rv">Что говорят клиенты</h2>
-        <p className="muted">Нажмите на скриншот, чтобы прочитать целиком. Ещё 1800+ отзывов на Kwork</p>
+        <p className="muted">Нажмите на скриншот, чтобы прочитать целиком</p>
       </div>
+      <SwipeHint />
+      <div className="strip-wrap">
       <div className="review-strip" ref={ref} tabIndex={0} role="group" aria-label="Отзывы">
         {reviews.map((r, i) => (
           <ReviewCard key={i} r={r} />
         ))}
       </div>
-      <Arrows go={go} what="Отзывы" />
+        <Arrows go={go} what="Отзывы" />
+        <StripBar />
+      </div>
+      <div className="rail kwork">
+        <h3 className="t2 rv">И ещё 1800+ отзывов на Kwork</h3>
+        <ul>
+          {kworkReviews.map((r) => (
+            <li key={r.nick} className="card">
+              <blockquote>{r.text}</blockquote>
+              <p className="muted">{r.nick}, отзыв на Kwork</p>
+            </li>
+          ))}
+        </ul>
+      </div>
       {settings.telegramReviewsUrl && (
         <p className="rail more-reviews">
           <Out href={settings.telegramReviewsUrl} goal="reviews_telegram">
@@ -730,13 +714,16 @@ export function Process() {
               <p>{s.desc}</p>
             </li>
           ))}
-          <li className="step-cta">
-            <p>Первый шаг за вами</p>
-            <TgButton goal="tg_process" draft={drafts.project}>
-              Обсудить проект
-            </TgButton>
-          </li>
         </ol>
+        <h3 className="t2 rv backstage-title">{backstage.title}</h3>
+        <ul className="backstage">
+          {backstage.items.map((x) => (
+            <li key={x.src}>
+              <Shot src={x.src} alt={x.alt} ratio={x.ratio} />
+              <p className="muted">{x.caption}</p>
+            </li>
+          ))}
+        </ul>
       </div>
     </section>
   );
