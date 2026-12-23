@@ -760,3 +760,9 @@
 @media (max-width: 350px) {
   .facts { grid-template-columns: auto auto; gap: 10px; }
 }
+
+/* Планшет: видеоотзыв строкой, а не во всю ширину */
+@media (min-width: 700px) and (max-width: 999px) {
+  .case-media figure { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 24px; align-items: center; padding: 12px; border-radius: 22px; border: 1px solid var(--line); }
+  .case-media figcaption { padding: 0; text-align: left; font-size: 1.1rem; }
+}

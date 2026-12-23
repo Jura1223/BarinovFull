@@ -1,4 +1,13 @@
-import { createContext, useCallback, useContext, useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+  type ReactNode,
+} from "react";
 import { createPortal } from "react-dom";
 import type { Video } from "@/content/site";
 import { track } from "@/lib/analytics";
@@ -49,12 +58,20 @@ export function ViewerProvider({ children }: { children: ReactNode }) {
   return (
     <Ctx.Provider value={show}>
       {children}
-      {open && <Viewer {...open} onClose={close} onIndex={(index) => setOpen({ ...open, index })} />}
+      {open && (
+        <Viewer {...open} onClose={close} onIndex={(index) => setOpen({ ...open, index })} />
+      )}
     </Ctx.Provider>
   );
 }
 
-function Viewer({ slides, index, place, onClose, onIndex }: Open & { onClose: () => void; onIndex: (i: number) => void }) {
+function Viewer({
+  slides,
+  index,
+  place,
+  onClose,
+  onIndex,
+}: Open & { onClose: () => void; onIndex: (i: number) => void }) {
   const closeRef = useRef<HTMLButtonElement>(null);
   const start = useRef<{ x: number; y: number } | null>(null);
   const many = slides.length > 1;
@@ -124,7 +141,13 @@ function Viewer({ slides, index, place, onClose, onIndex }: Open & { onClose: ()
     >
       <div className="viewer-bar">
         <span className="viewer-count">{many ? `${index + 1} из ${slides.length}` : ""}</span>
-        <button ref={closeRef} type="button" className="round" onClick={onClose} aria-label="Закрыть">
+        <button
+          ref={closeRef}
+          type="button"
+          className="round"
+          onClick={onClose}
+          aria-label="Закрыть"
+        >
           <Icon name="close" />
         </button>
       </div>
@@ -132,7 +155,11 @@ function Viewer({ slides, index, place, onClose, onIndex }: Open & { onClose: ()
       <div className="viewer-stage" onClick={(e) => e.target === e.currentTarget && onClose()}>
         {many && <Side slide={slides[at(-1)]} dir="prev" onClick={() => go(-1)} />}
         <div className="viewer-frame" style={{ "--r": w / h } as CSSProperties}>
-          {isImage(slide) ? <img key={slide.image} src={slide.image} alt={slide.title} /> : <Player key={slide.title + index} video={slide} place={place} />}
+          {isImage(slide) ? (
+            <img key={slide.image} src={slide.image} alt={slide.title} />
+          ) : (
+            <Player key={slide.title + index} video={slide} place={place} />
+          )}
         </div>
         {many && <Side slide={slides[at(1)]} dir="next" onClick={() => go(1)} />}
       </div>
@@ -156,9 +183,23 @@ function Viewer({ slides, index, place, onClose, onIndex }: Open & { onClose: ()
 }
 
 /** Соседний ролик по краям экрана (только на широких экранах). */
-function Side({ slide, dir, onClick }: { slide: Slide; dir: "prev" | "next"; onClick: () => void }) {
+function Side({
+  slide,
+  dir,
+  onClick,
+}: {
+  slide: Slide;
+  dir: "prev" | "next";
+  onClick: () => void;
+}) {
   return (
-    <button type="button" className={`viewer-side ${dir}`} onClick={onClick} tabIndex={-1} aria-hidden>
+    <button
+      type="button"
+      className={`viewer-side ${dir}`}
+      onClick={onClick}
+      tabIndex={-1}
+      aria-hidden
+    >
       <img src={isImage(slide) ? slide.image : slide.poster} alt="" />
     </button>
   );
@@ -222,7 +263,9 @@ function Player({ video, place }: { video: Video; place: string }) {
   const src = video.vk
     ? `https://vk.com/video_ext.php?oid=${oid}&id=${vid}&hd=2&autoplay=1&js_api=1`
     : `https://www.youtube-nocookie.com/embed/${video.yt}?autoplay=1&rel=0&playsinline=1`;
-  const direct = video.vk ? `https://vk.com/video${video.vk}` : `https://www.youtube.com/watch?v=${video.yt}`;
+  const direct = video.vk
+    ? `https://vk.com/video${video.vk}`
+    : `https://www.youtube.com/watch?v=${video.yt}`;
 
   return (
     <>

@@ -17,7 +17,15 @@ const nav = [
 ];
 
 /** Общий каркас всех страниц: шапка с кнопкой Telegram, контакты, подвал, просмотрщик. */
-export function Frame({ slug, children, contactDraft }: { slug: string; children: ReactNode; contactDraft?: string }) {
+export function Frame({
+  slug,
+  children,
+  contactDraft,
+}: {
+  slug: string;
+  children: ReactNode;
+  contactDraft?: string;
+}) {
   useReveal();
   useHashInDetails();
   useSmoothDetails();
@@ -39,7 +47,9 @@ export function Frame({ slug, children, contactDraft }: { slug: string; children
 function useHashInDetails() {
   useEffect(() => {
     const reveal = () => {
-      const el = location.hash.length > 1 && document.getElementById(decodeURIComponent(location.hash.slice(1)));
+      const el =
+        location.hash.length > 1 &&
+        document.getElementById(decodeURIComponent(location.hash.slice(1)));
       const box = el && el.closest("details");
       if (el && box && !box.open) {
         box.open = true;
@@ -64,7 +74,8 @@ function Header({ slug }: { slug: string }) {
       raf = 0;
       setSolid(scrollY > 24);
       const max = document.documentElement.scrollHeight - innerHeight;
-      if (bar.current) bar.current.style.transform = `translateX(${((max > 0 ? scrollY / max : 0) * 100 - 100).toFixed(2)}%)`;
+      if (bar.current)
+        bar.current.style.transform = `translateX(${((max > 0 ? scrollY / max : 0) * 100 - 100).toFixed(2)}%)`;
     };
     const on = () => (raf ||= requestAnimationFrame(paint));
     paint();
@@ -102,7 +113,11 @@ function Header({ slug }: { slug: string }) {
         </a>
         <nav className="nav" aria-label="Разделы сайта">
           {nav.map((n) => (
-            <a key={n.to} href={href(n.to)} aria-current={n.to === `/${slug}/` ? "page" : undefined}>
+            <a
+              key={n.to}
+              href={href(n.to)}
+              aria-current={n.to === `/${slug}/` ? "page" : undefined}
+            >
               {n.label}
             </a>
           ))}
@@ -110,7 +125,15 @@ function Header({ slug }: { slug: string }) {
         <TgButton goal="tg_header" draft={drafts.project} kind="ghost" className="header-cta">
           <span className="only-wide">Связаться в&nbsp;</span>Telegram
         </TgButton>
-        <button ref={burger} type="button" className="burger" aria-expanded={open} aria-controls="menu" aria-label={open ? "Закрыть меню" : "Открыть меню"} onClick={() => setOpen((v) => !v)}>
+        <button
+          ref={burger}
+          type="button"
+          className="burger"
+          aria-expanded={open}
+          aria-controls="menu"
+          aria-label={open ? "Закрыть меню" : "Открыть меню"}
+          onClick={() => setOpen((v) => !v)}
+        >
           <i />
           <i />
         </button>
@@ -144,7 +167,12 @@ function Contact({ draft = drafts.project }: { draft?: string }) {
           <ul className="contact-links">
             {contactLinks.map((c) => (
               <li key={c.label}>
-                <a href={c.href} target="_blank" rel="noopener noreferrer" onClick={() => track(c.goal)}>
+                <a
+                  href={c.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={() => track(c.goal)}
+                >
                   <Icon name={c.icon} />
                   <span>
                     <small>{c.label}</small>
@@ -157,7 +185,14 @@ function Contact({ draft = drafts.project }: { draft?: string }) {
         </div>
         <picture>
           <source type="image/avif" srcSet="/images/site/portrait-cta.avif" />
-          <img src="/images/site/portrait-cta.webp" alt="Юрий Баринов, контент-продюсер" width={878} height={1195} loading="lazy" decoding="async" />
+          <img
+            src="/images/site/portrait-cta.webp"
+            alt="Юрий Баринов, контент-продюсер"
+            width={878}
+            height={1195}
+            loading="lazy"
+            decoding="async"
+          />
         </picture>
       </div>
     </section>
@@ -177,7 +212,11 @@ function Footer({ slug }: { slug: string }) {
         <p className="footer-name">Юрий Баринов, контент-продюсер и режиссёр монтажа</p>
         <nav aria-label="Страницы сайта">
           {links.map((l) => (
-            <a key={l.to} href={href(l.to)} aria-current={l.to === `/${slug}/` ? "page" : undefined}>
+            <a
+              key={l.to}
+              href={href(l.to)}
+              aria-current={l.to === `/${slug}/` ? "page" : undefined}
+            >
               {l.label}
             </a>
           ))}
@@ -195,7 +234,11 @@ function Footer({ slug }: { slug: string }) {
             {photoNote.license}
           </a>
         </p>
-        {settings.metrikaId && <p className="fine">Сайт использует Яндекс Метрику и файлы cookie, чтобы считать посещения.</p>}
+        {settings.metrikaId && (
+          <p className="fine">
+            Сайт использует Яндекс Метрику и файлы cookie, чтобы считать посещения.
+          </p>
+        )}
       </div>
     </footer>
   );
@@ -240,15 +283,26 @@ function CursorLabel() {
 }
 
 /** Возврат на главную. Если человек пришёл с неё, возвращаем ровно туда, где он был. */
-export function BackHome({ className = "back", short = false }: { className?: string; short?: boolean }) {
+export function BackHome({
+  className = "back",
+  short = false,
+}: {
+  className?: string;
+  short?: boolean;
+}) {
   return (
     <a
       className={className}
       href={href("/")}
       onClick={(e) => {
-        if (e.ctrlKey || e.metaKey || e.shiftKey || !document.referrer || history.length < 2) return;
+        if (e.ctrlKey || e.metaKey || e.shiftKey || !document.referrer || history.length < 2)
+          return;
         const from = new URL(document.referrer);
-        if (from.origin !== location.origin || from.pathname !== new URL(href("/"), location.href).pathname) return;
+        if (
+          from.origin !== location.origin ||
+          from.pathname !== new URL(href("/"), location.href).pathname
+        )
+          return;
         e.preventDefault();
         history.back();
       }}
@@ -272,7 +326,13 @@ function useSmoothDetails() {
       const frame = d.offsetHeight - d.clientHeight;
       const to = open ? d.offsetHeight : (d.firstElementChild as HTMLElement).offsetHeight + frame;
       d.style.overflow = "clip";
-      const a = d.animate({ height: [`${from}px`, `${to}px`] }, { duration: Math.min(620, 320 + Math.abs(to - from) * 0.35), easing: "cubic-bezier(.3,.7,.1,1)" });
+      const a = d.animate(
+        { height: [`${from}px`, `${to}px`] },
+        {
+          duration: Math.min(620, 320 + Math.abs(to - from) * 0.35),
+          easing: "cubic-bezier(.3,.7,.1,1)",
+        },
+      );
       running.set(d, a);
       a.onfinish = () => {
         if (!open) d.open = false;
@@ -287,7 +347,10 @@ function useSmoothDetails() {
       if (!d) return;
       e.preventDefault();
       const open = !d.open || d.classList.contains("closing");
-      if (open && d.dataset.group) d.parentElement!.querySelectorAll<HTMLDetailsElement>(`details[data-group="${d.dataset.group}"][open]`).forEach((o) => o !== d && slide(o, false));
+      if (open && d.dataset.group)
+        d.parentElement!.querySelectorAll<HTMLDetailsElement>(
+          `details[data-group="${d.dataset.group}"][open]`,
+        ).forEach((o) => o !== d && slide(o, false));
       slide(d, open);
     };
     document.addEventListener("click", click);

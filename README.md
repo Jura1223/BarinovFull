@@ -34,6 +34,7 @@ caseVideo: { vk: "1050064932_456239099", poster: "/images/previewsforvideo/им�
 npm install     # один раз
 npm run dev     # посмотреть у себя на компьютере
 npm run build   # собрать готовый сайт в dist/
+npm run typecheck && npm run lint   # проверить код, то же самое делает GitHub перед публикацией
 ```
 
 Публикация происходит сама после отправки изменений в ветку `main`. Другие ветки на сайт не попадают.

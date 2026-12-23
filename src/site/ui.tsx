@@ -4,7 +4,7 @@ import { contacts } from "@/content/site";
 import sizes from "@/content/image-sizes.json";
 import { track } from "@/lib/analytics";
 import { tg } from "@/lib/paths";
-import { telegramPath, vkPath } from "@/components/ui/brand-icons";
+import { telegramPath, vkPath } from "./brand-icons";
 import { playable, useViewer, type Slide } from "./Viewer";
 
 /* ---------- Значки ---------- */
@@ -16,12 +16,32 @@ const STROKES = {
   out: "M7 17L17 7M8 7h9v9",
   chevron: "M5 9l7 7 7-7",
 };
-export function Icon({ name, className = "" }: { name: keyof typeof STROKES | "play" | "pause" | "telegram" | "vk"; className?: string }) {
-  const fill = { play: "M7 4.5v15l13-7.5z", pause: "M7 5h3.6v14H7zM13.4 5H17v14h-3.6z", telegram: telegramPath, vk: vkPath } as Record<string, string>;
+export function Icon({
+  name,
+  className = "",
+}: {
+  name: keyof typeof STROKES | "play" | "pause" | "telegram" | "vk";
+  className?: string;
+}) {
+  const fill = {
+    play: "M7 4.5v15l13-7.5z",
+    pause: "M7 5h3.6v14H7zM13.4 5H17v14h-3.6z",
+    telegram: telegramPath,
+    vk: vkPath,
+  } as Record<string, string>;
   const d = fill[name];
   return (
     <svg viewBox="0 0 24 24" className={`icon ${className}`} aria-hidden>
-      {d ? <path d={d} fill="currentColor" /> : <path d={STROKES[name as keyof typeof STROKES]} fill="none" stroke="currentColor" strokeWidth="2" />}
+      {d ? (
+        <path d={d} fill="currentColor" />
+      ) : (
+        <path
+          d={STROKES[name as keyof typeof STROKES]}
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+        />
+      )}
     </svg>
   );
 }
@@ -32,25 +52,79 @@ export function dims(src: string) {
   const d = (sizes as Record<string, number[]>)[src.slice(src.indexOf("/images/"))];
   return d ? { width: d[0], height: d[1] } : {};
 }
-export function Img({ src, alt, className, style }: { src: string; alt: string; className?: string; style?: CSSProperties }) {
-  return <img src={src} alt={alt} {...dims(src)} loading="lazy" decoding="async" className={className} style={style} />;
+export function Img({
+  src,
+  alt,
+  className,
+  style,
+}: {
+  src: string;
+  alt: string;
+  className?: string;
+  style?: CSSProperties;
+}) {
+  return (
+    <img
+      src={src}
+      alt={alt}
+      {...dims(src)}
+      loading="lazy"
+      decoding="async"
+      className={className}
+      style={style}
+    />
+  );
 }
 
 /* ---------- Ссылки ---------- */
 
 /** Кнопка в Telegram с готовым черновиком. goal: откуда нажали, уходит в Метрику. */
-export function TgButton({ children, draft, goal, detail, kind = "solid", className = "" }: { children: ReactNode; draft?: string; goal: string; detail?: string; kind?: "solid" | "line" | "ghost" | "text"; className?: string }) {
+export function TgButton({
+  children,
+  draft,
+  goal,
+  detail,
+  kind = "solid",
+  className = "",
+}: {
+  children: ReactNode;
+  draft?: string;
+  goal: string;
+  detail?: string;
+  kind?: "solid" | "line" | "ghost" | "text";
+  className?: string;
+}) {
   return (
-    <a href={tg(draft)} target="_blank" rel="noopener noreferrer" className={`btn ${kind} ${className}`} onClick={() => track(goal, detail ? { place: detail } : undefined)}>
+    <a
+      href={tg(draft)}
+      target="_blank"
+      rel="noopener noreferrer"
+      className={`btn ${kind} ${className}`}
+      onClick={() => track(goal, detail ? { place: detail } : undefined)}
+    >
       {kind !== "text" && <Icon name="telegram" />}
       <span>{children}</span>
     </a>
   );
 }
 
-export function Out({ href, children, goal }: { href: string; children: ReactNode; goal?: string }) {
+export function Out({
+  href,
+  children,
+  goal,
+}: {
+  href: string;
+  children: ReactNode;
+  goal?: string;
+}) {
   return (
-    <a href={href} target="_blank" rel="noopener noreferrer" className="out" onClick={() => goal && track(goal)}>
+    <a
+      href={href}
+      target="_blank"
+      rel="noopener noreferrer"
+      className="out"
+      onClick={() => goal && track(goal)}
+    >
       <span>{children}</span>
       <Icon name="out" />
     </a>
@@ -58,13 +132,37 @@ export function Out({ href, children, goal }: { href: string; children: ReactNod
 }
 
 export const contactLinks = [
-  { label: "Telegram", value: "@yurabarinov", href: contacts.telegram, icon: "telegram" as const, goal: "tg_contacts" },
-  { label: "ВКонтакте", value: "vk.ru/jurabarinov", href: contacts.vk, icon: "vk" as const, goal: "vk_click" },
+  {
+    label: "Telegram",
+    value: "@yurabarinov",
+    href: contacts.telegram,
+    icon: "telegram" as const,
+    goal: "tg_contacts",
+  },
+  {
+    label: "ВКонтакте",
+    value: "vk.ru/jurabarinov",
+    href: contacts.vk,
+    icon: "vk" as const,
+    goal: "vk_click",
+  },
 ];
 
 /* ---------- Превью видео и скриншоты ---------- */
 
-export function Thumb({ video, list, place, hint, className = "" }: { video: Video; list?: Video[]; place: string; hint?: string; className?: string }) {
+export function Thumb({
+  video,
+  list,
+  place,
+  hint,
+  className = "",
+}: {
+  video: Video;
+  list?: Video[];
+  place: string;
+  hint?: string;
+  className?: string;
+}) {
   const open = useViewer();
   if (!playable(video))
     return (
@@ -74,7 +172,13 @@ export function Thumb({ video, list, place, hint, className = "" }: { video: Vid
     );
   const slides = (list ?? [video]).filter(playable);
   return (
-    <button type="button" className={`thumb ${className}`} data-cursor="Смотреть" onClick={() => open(slides, slides.indexOf(video), place)} aria-label={`Смотреть: ${video.title}`}>
+    <button
+      type="button"
+      className={`thumb ${className}`}
+      data-cursor="Смотреть"
+      onClick={() => open(slides, slides.indexOf(video), place)}
+      aria-label={`Смотреть: ${video.title}`}
+    >
       <Img src={video.poster} alt={video.title} />
       {video.views && (
         <span className="views">
@@ -91,12 +195,35 @@ export function Thumb({ video, list, place, hint, className = "" }: { video: Vid
 }
 
 /** thumb: крупно обрезанная версия для страницы, по нажатию откроется целый скриншот src. */
-export function Shot({ src, thumb, alt, ratio, list, className = "" }: { src: string; thumb?: string; alt: string; ratio: string; list?: Slide[]; className?: string }) {
+export function Shot({
+  src,
+  thumb,
+  alt,
+  ratio,
+  list,
+  className = "",
+}: {
+  src: string;
+  thumb?: string;
+  alt: string;
+  ratio: string;
+  list?: Slide[];
+  className?: string;
+}) {
   const open = useViewer();
   const slides = list ?? [{ image: src, title: alt, ratio }];
-  const i = Math.max(0, slides.findIndex((s) => "image" in s && s.image === src));
+  const i = Math.max(
+    0,
+    slides.findIndex((s) => "image" in s && s.image === src),
+  );
   return (
-    <button type="button" className={`shot ${className}`} data-cursor="Увеличить" onClick={() => open(slides, i, "shot")} aria-label={`Увеличить: ${alt}`}>
+    <button
+      type="button"
+      className={`shot ${className}`}
+      data-cursor="Увеличить"
+      onClick={() => open(slides, i, "shot")}
+      aria-label={`Увеличить: ${alt}`}
+    >
       <Img src={thumb ?? src} alt={alt} />
     </button>
   );
@@ -115,7 +242,8 @@ export function VoicePlayer({ voice, name }: { voice: Voice; name: string }) {
 
   // Одновременно играет только одно голосовое
   useEffect(() => {
-    const stop = (e: Event) => (e as CustomEvent).detail !== audio.current && audio.current?.pause();
+    const stop = (e: Event) =>
+      (e as CustomEvent).detail !== audio.current && audio.current?.pause();
     addEventListener("voice-play", stop);
     return () => removeEventListener("voice-play", stop);
   }, []);
@@ -135,17 +263,42 @@ export function VoicePlayer({ voice, name }: { voice: Voice; name: string }) {
 
   return (
     <div className="player">
-      <audio ref={audio} src={voice.file} preload="none" onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)} onEnded={() => setTime(0)} onTimeUpdate={(e) => setTime(e.currentTarget.currentTime)} />
-      <button type="button" className="round solid" onClick={toggle} aria-label={`${playing ? "Пауза" : "Слушать"}: голосовой отзыв, ${name}`}>
+      <audio
+        ref={audio}
+        src={voice.file}
+        preload="none"
+        onPlay={() => setPlaying(true)}
+        onPause={() => setPlaying(false)}
+        onEnded={() => setTime(0)}
+        onTimeUpdate={(e) => setTime(e.currentTarget.currentTime)}
+      />
+      <button
+        type="button"
+        className="round solid"
+        onClick={toggle}
+        aria-label={`${playing ? "Пауза" : "Слушать"}: голосовой отзыв, ${name}`}
+      >
         <Icon name={playing ? "pause" : "play"} />
       </button>
       <div className="wave">
         <div aria-hidden>
           {voice.peaks.map((p, i) => (
-            <i key={i} className={i / voice.peaks.length < time / total ? "on" : ""} style={{ height: `${p}%` }} />
+            <i
+              key={i}
+              className={i / voice.peaks.length < time / total ? "on" : ""}
+              style={{ height: `${p}%` }}
+            />
           ))}
         </div>
-        <input type="range" min={0} max={total} step={0.5} value={time} onChange={(e) => seek(Number(e.target.value))} aria-label="Перемотка" />
+        <input
+          type="range"
+          min={0}
+          max={total}
+          step={0.5}
+          value={time}
+          onChange={(e) => seek(Number(e.target.value))}
+          aria-label="Перемотка"
+        />
       </div>
       <span className="voice-time">{mmss(time || total)}</span>
       <button

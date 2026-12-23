@@ -22,8 +22,10 @@ export function renderHead(p: PageMeta) {
     `<title>${esc(p.title)}</title>`,
     `<meta name="description" content="${esc(p.description)}" />`,
     missing ? `<meta name="robots" content="noindex" />` : `<link rel="canonical" href="${url}" />`,
-    settings.yandexVerification && `<meta name="yandex-verification" content="${esc(settings.yandexVerification)}" />`,
-    settings.googleVerification && `<meta name="google-site-verification" content="${esc(settings.googleVerification)}" />`,
+    settings.yandexVerification &&
+      `<meta name="yandex-verification" content="${esc(settings.yandexVerification)}" />`,
+    settings.googleVerification &&
+      `<meta name="google-site-verification" content="${esc(settings.googleVerification)}" />`,
     `<meta property="og:type" content="website" />`,
     `<meta property="og:site_name" content="Юрий Баринов, контент-продюсер" />`,
     `<meta property="og:locale" content="ru_RU" />`,
@@ -35,7 +37,8 @@ export function renderHead(p: PageMeta) {
     `<meta property="og:image:height" content="630" />`,
     `<meta property="og:image:alt" content="Юрий Баринов, контент-продюсер" />`,
     `<meta name="twitter:card" content="summary_large_image" />`,
-    !missing && `<script type="application/ld+json">${JSON.stringify(structuredData(p)).replace(/</g, "\\u003c")}</script>`,
+    !missing &&
+      `<script type="application/ld+json">${JSON.stringify(structuredData(p)).replace(/</g, "\\u003c")}</script>`,
   ];
   return tags.filter(Boolean).join("\n    ");
 }
@@ -43,7 +46,11 @@ export function renderHead(p: PageMeta) {
 const faqNode = (url: string, items: QA[]) => ({
   "@type": "FAQPage",
   "@id": url + "#faq",
-  mainEntity: items.map((i) => ({ "@type": "Question", name: i.q, acceptedAnswer: { "@type": "Answer", text: i.a } })),
+  mainEntity: items.map((i) => ({
+    "@type": "Question",
+    name: i.q,
+    acceptedAnswer: { "@type": "Answer", text: i.a },
+  })),
 });
 
 function structuredData(p: PageMeta) {
@@ -56,13 +63,29 @@ function structuredData(p: PageMeta) {
     name: "Юрий Баринов",
     alternateName: ["Юра Баринов", "Yuri Barinov"],
     jobTitle: "Контент-продюсер, режиссёр монтажа",
-    description: "Контент-продюсер: стратегия, сценарии, монтаж Reels, Shorts и YouTube, развитие личного бренда экспертов, блогеров и компаний.",
+    description:
+      "Контент-продюсер: стратегия, сценарии, монтаж Reels, Shorts и YouTube, развитие личного бренда экспертов, блогеров и компаний.",
     url: home,
     image: `${SITE_URL}/og-image.jpg`,
     sameAs: [contacts.telegram, contacts.vk, contacts.kwork, contacts.channel],
-    knowsAbout: ["контент-продюсирование", "Reels", "YouTube Shorts", "монтаж видео", "личный бренд", "контент-стратегия", "сценарии для коротких видео"],
+    knowsAbout: [
+      "контент-продюсирование",
+      "Reels",
+      "YouTube Shorts",
+      "монтаж видео",
+      "личный бренд",
+      "контент-стратегия",
+      "сценарии для коротких видео",
+    ],
   };
-  const website = { "@type": "WebSite", "@id": id.site, url: home, name: "Юрий Баринов, контент-продюсер", inLanguage: "ru", publisher: { "@id": id.person } };
+  const website = {
+    "@type": "WebSite",
+    "@id": id.site,
+    url: home,
+    name: "Юрий Баринов, контент-продюсер",
+    inLanguage: "ru",
+    publisher: { "@id": id.person },
+  };
   const crumbs = {
     "@type": "BreadcrumbList",
     itemListElement: [
@@ -86,15 +109,31 @@ function structuredData(p: PageMeta) {
     };
     graph = [website, person, service, faqNode(home, faq)];
   } else if (sp) {
-    const service = { "@type": "Service", "@id": url + "#service", name: sp.h1, description: sp.lead, url, provider: { "@id": id.person }, areaServed: "RU" };
+    const service = {
+      "@type": "Service",
+      "@id": url + "#service",
+      name: sp.h1,
+      description: sp.lead,
+      url,
+      provider: { "@id": id.person },
+      areaServed: "RU",
+    };
     graph = [website, person, service, crumbs, faqNode(url, sp.faq)];
   } else {
-    graph = [website, person, { "@type": "ProfilePage", "@id": url, url, name: p.title, mainEntity: { "@id": id.person } }, crumbs];
+    graph = [
+      website,
+      person,
+      { "@type": "ProfilePage", "@id": url, url, name: p.title, mainEntity: { "@id": id.person } },
+      crumbs,
+    ];
   }
   return { "@context": "https://schema.org", "@graph": graph };
 }
 
 export function sitemap() {
-  const items = pages.map((p) => `  <url>\n    <loc>${pageUrl(p.slug)}</loc>\n    <lastmod>${settings.contentUpdated}</lastmod>\n  </url>`);
+  const items = pages.map(
+    (p) =>
+      `  <url>\n    <loc>${pageUrl(p.slug)}</loc>\n    <lastmod>${settings.contentUpdated}</lastmod>\n  </url>`,
+  );
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${items.join("\n")}\n</urlset>\n`;
 }

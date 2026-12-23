@@ -36,7 +36,11 @@ function PersonCard({ p }: { p: Person }) {
   const body = (
     <>
       <span className="person-photo">
-        <Img src={p.photo!} alt={`${p.name}, ${p.role}`} style={{ objectPosition: p.pos } as CSSProperties} />
+        <Img
+          src={p.photo!}
+          alt={`${p.name}, ${p.role}`}
+          style={{ objectPosition: p.pos } as CSSProperties}
+        />
       </span>
       <span className="person-text">
         <b className="name">{p.name}</b>
@@ -48,7 +52,12 @@ function PersonCard({ p }: { p: Person }) {
     </>
   );
   return p.href ? (
-    <a className="person" href={p.href} data-cursor={out ? "Открыть профиль" : "К проекту"} {...(out ? { target: "_blank", rel: "noopener noreferrer" } : {})}>
+    <a
+      className="person"
+      href={p.href}
+      data-cursor={out ? "Открыть профиль" : "К проекту"}
+      {...(out ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+    >
       {body}
     </a>
   ) : (
@@ -83,7 +92,13 @@ export function People() {
       <h3 className="t2 rv">{alsoWorked.title}</h3>
       <SwipeHint />
       <div className="strip-wrap">
-        <div className="people-strip" ref={ref} tabIndex={0} role="group" aria-label="Люди, с которыми работал">
+        <div
+          className="people-strip"
+          ref={ref}
+          tabIndex={0}
+          role="group"
+          aria-label="Люди, с которыми работал"
+        >
           {alsoWorked.people.map((p) => (
             <PersonCard key={p.name} p={p} />
           ))}
@@ -122,7 +137,15 @@ export function Brands() {
       <ul className="logos rv">
         {brands.items.map((b) => (
           <li key={b.name}>
-            {b.logo && <img src={b.logo} alt={b.full ? b.name : ""} loading="lazy" decoding="async" className={b.full ? "full" : ""} />}
+            {b.logo && (
+              <img
+                src={b.logo}
+                alt={b.full ? b.name : ""}
+                loading="lazy"
+                decoding="async"
+                className={b.full ? "full" : ""}
+              />
+            )}
             {!b.full && <span className={b.wordmark ? "wordmark" : ""}>{b.name}</span>}
           </li>
         ))}
@@ -177,14 +200,22 @@ function BeforeAfter({ c }: { c: MainCase }) {
     <div className="ba rv">
       <div className="card was">
         <h4>Было</h4>
-        <ul>{c.before!.map((i) => <li key={i}>{i}</li>)}</ul>
+        <ul>
+          {c.before!.map((i) => (
+            <li key={i}>{i}</li>
+          ))}
+        </ul>
       </div>
       <span className="ba-arrow" aria-hidden>
         <Icon name="right" />
       </span>
       <div className="card now">
         <h4>Стало</h4>
-        <ul>{c.result!.map((i) => <li key={i}>{i}</li>)}</ul>
+        <ul>
+          {c.result!.map((i) => (
+            <li key={i}>{i}</li>
+          ))}
+        </ul>
       </div>
     </div>
   );
@@ -194,14 +225,27 @@ function Done({ c }: { c: MainCase }) {
   return (
     <div className="card done rv">
       <h4>Что я сделал</h4>
-      <ul className="ticks">{c.done!.map((i) => <li key={i}>{i}</li>)}</ul>
+      <ul className="ticks">
+        {c.done!.map((i) => (
+          <li key={i}>{i}</li>
+        ))}
+      </ul>
     </div>
   );
 }
 
 const proofs: Slide[] = [
-  { image: "/images/cases/vorontsov-before.webp", title: "Профиль Игоря Воронцова до работы: 15,1 тысячи подписчиков", ratio: "818/390" },
-  { image: "/images/cases/vorontsov-now.webp", title: "Профиль Игоря Воронцова сейчас: 742 тысячи подписчиков, подписаны horsewhitehorse и vladtopalovofficial", ratio: "1056/976" },
+  {
+    image: "/images/cases/vorontsov-before.webp",
+    title: "Профиль Игоря Воронцова до работы: 15,1 тысячи подписчиков",
+    ratio: "818/390",
+  },
+  {
+    image: "/images/cases/vorontsov-now.webp",
+    title:
+      "Профиль Игоря Воронцова сейчас: 742 тысячи подписчиков, подписаны horsewhitehorse и vladtopalovofficial",
+    ratio: "1056/976",
+  },
 ];
 
 /** Рост подписчиков: обычный столбчатый график со шкалой. Известны две точки, поэтому и столбцов два. */
@@ -224,7 +268,11 @@ function Growth() {
   return (
     <div className="card growth" ref={box}>
       <p className="growth-say">Подписчики в Instagram* за год</p>
-      <div className="chart" role="img" aria-label="График: было 15 тысяч подписчиков, через год стало больше 730 тысяч">
+      <div
+        className="chart"
+        role="img"
+        aria-label="График: было 15 тысяч подписчиков, через год стало больше 730 тысяч"
+      >
         <div className="plot" aria-hidden>
           {[0, 200, 400, 600, 800].map((v) => (
             <span key={v} className="grid" style={{ bottom: `${(v / max) * 100}%` }}>
@@ -247,12 +295,25 @@ function Growth() {
       </div>
       <p className="muted growth-note">Рост в 48 раз, без рекламы и таргета.</p>
       <div className="proof">
-        {proofs.map((p, i) => "image" in p && (
-          <figure key={p.image}>
-            <Shot src={p.image} thumb={i ? "/images/profiles/vorontsov-new.webp" : "/images/profiles/vorontsov-old.webp"} alt={p.title} ratio={p.ratio} list={proofs} />
-            <figcaption>{i ? "Сейчас" : "Было"}</figcaption>
-          </figure>
-        ))}
+        {proofs.map(
+          (p, i) =>
+            "image" in p && (
+              <figure key={p.image}>
+                <Shot
+                  src={p.image}
+                  thumb={
+                    i
+                      ? "/images/profiles/vorontsov-new.webp"
+                      : "/images/profiles/vorontsov-old.webp"
+                  }
+                  alt={p.title}
+                  ratio={p.ratio}
+                  list={proofs}
+                />
+                <figcaption>{i ? "Сейчас" : "Было"}</figcaption>
+              </figure>
+            ),
+        )}
       </div>
     </div>
   );
@@ -263,7 +324,13 @@ function Slider({ children }: { children: ReactNode }) {
   const { ref } = useStrip();
   return (
     <div className="strip-wrap">
-      <div className="strip" ref={ref} tabIndex={0} role="group" aria-label="Ролики, можно листать вбок">
+      <div
+        className="strip"
+        ref={ref}
+        tabIndex={0}
+        role="group"
+        aria-label="Ролики, можно листать вбок"
+      >
         {children}
       </div>
       <StripBar />
@@ -282,7 +349,11 @@ function Strip({ videos, place }: { videos: Video[]; place: string }) {
   );
 }
 
-const vitaly: Slide[] = gogunsky.shots.map((x) => ({ image: x.src, title: x.alt, ratio: "348/532" }));
+const vitaly: Slide[] = gogunsky.shots.map((x) => ({
+  image: x.src,
+  title: x.alt,
+  ratio: "348/532",
+}));
 
 export function Cases() {
   const v = vorontsov;
@@ -306,7 +377,12 @@ export function Cases() {
                   <Thumb video={x} list={vv} place="case_vorontsov" className="tall" />
                   <figcaption>
                     <b>{x === v.review ? "Видеоотзыв Игоря" : "Видеокейс"}</b>
-                    {x === v.review && <span>«Если хотите реально офигенного рилсмейкера себе, Юра это тот, кто вам нужен»</span>}
+                    {x === v.review && (
+                      <span>
+                        «Если хотите реально офигенного рилсмейкера себе, Юра это тот, кто вам
+                        нужен»
+                      </span>
+                    )}
                   </figcaption>
                 </figure>
               ))}
@@ -334,7 +410,11 @@ export function Cases() {
 
         <article id={b.id} className="case">
           <CaseHead c={b} />
-          <div className="price rv" role="group" aria-label={`Стоимость консультации выросла с ${b.from} до ${b.to}`}>
+          <div
+            className="price rv"
+            role="group"
+            aria-label={`Стоимость консультации выросла с ${b.from} до ${b.to}`}
+          >
             <div className="card">
               <small>Точка А: консультация стоила</small>
               <b className="num">{b.from}</b>
@@ -351,7 +431,11 @@ export function Cases() {
           <Done c={b} />
           <div className="case-b-media">
             <figure className="proof-shot">
-              <Shot src="/images/cases/pavel-butuzov-instagram.webp" alt="Instagram Павла Бутузова: 148 тысяч подписчиков, подписан arsenmarkaryan" ratio="1200/984" />
+              <Shot
+                src="/images/cases/pavel-butuzov-instagram.webp"
+                alt="Instagram Павла Бутузова: 148 тысяч подписчиков, подписан arsenmarkaryan"
+                ratio="1200/984"
+              />
               <figcaption>После нашей работы на аккаунт подписался Арсен Маркарян</figcaption>
             </figure>
             {bv.map((x) => (
@@ -359,7 +443,9 @@ export function Cases() {
                 <Thumb video={x} list={bv} place="case_butuzov" className="tall" />
                 <figcaption>
                   <b>{x === b.review ? "Видеоотзыв Павла" : "Видеокейс"}</b>
-                  {x === b.review && <span>Слушал подкаст с Павлом, а там меня упоминают и нахваливают</span>}
+                  {x === b.review && (
+                    <span>Слушал подкаст с Павлом, а там меня упоминают и нахваливают</span>
+                  )}
                 </figcaption>
               </figure>
             ))}
@@ -446,9 +532,16 @@ export function Services() {
 
 function ProjectCard({ p, full = false }: { p: Project; full?: boolean }) {
   return (
-    <article id={p.id} className={`project card ${p.videos ? "wide" : ""} ${p.shot?.ratio === "640/360" ? "flat" : ""}`}>
+    <article
+      id={p.id}
+      className={`project card ${p.videos ? "wide" : ""} ${p.shot?.ratio === "640/360" ? "flat" : ""}`}
+    >
       <div className="project-media">
-        {p.videos ? p.videos.map((v) => <Thumb key={v.title} video={v} list={p.videos} place={`project_${p.id}`} />) : p.shot && <Shot src={p.shot.src} alt={p.shot.alt} ratio={p.shot.ratio} />}
+        {p.videos
+          ? p.videos.map((v) => (
+              <Thumb key={v.title} video={v} list={p.videos} place={`project_${p.id}`} />
+            ))
+          : p.shot && <Shot src={p.shot.src} alt={p.shot.alt} ratio={p.shot.ratio} />}
       </div>
       <div className="project-text">
         <p className="project-num">
@@ -466,7 +559,9 @@ function ProjectCard({ p, full = false }: { p: Project; full?: boolean }) {
         </ul>
         {p.quote && <blockquote>«{p.quote}»</blockquote>}
         {p.voice && <VoicePlayer voice={p.voice} name={p.name} />}
-        {[p.stat, p.stat2].map((x) => x && <Img key={x.src} src={x.src} alt={x.alt} className="profile" />)}
+        {[p.stat, p.stat2].map(
+          (x) => x && <Img key={x.src} src={x.src} alt={x.alt} className="profile" />,
+        )}
         {full && p.extra && (
           <figure className="project-extra">
             <Img src={p.extra.src} alt={p.extra.alt} />
@@ -500,7 +595,10 @@ export function Projects({ all = false }: { all?: boolean }) {
           ))}
         </div>
         {rest.length > 0 && (
-          <details className="all-projects" onToggle={(e) => e.currentTarget.open && track("projects_expand", undefined, "p")}>
+          <details
+            className="all-projects"
+            onToggle={(e) => e.currentTarget.open && track("projects_expand", undefined, "p")}
+          >
             <summary className="btn ghost">
               <span className="when-closed">Показать все проекты</span>
               <span className="when-open">Свернуть</span>
@@ -535,7 +633,10 @@ function useStrip(startAt = 0) {
       let best = 0;
       kids().forEach((k, i, a) => Math.abs(mid(k) - c) < Math.abs(mid(a[best]) - c) && (best = i));
       setActive(best);
-      el.parentElement!.style.setProperty("--p", String(el.scrollLeft / Math.max(1, el.scrollWidth - el.clientWidth)));
+      el.parentElement!.style.setProperty(
+        "--p",
+        String(el.scrollLeft / Math.max(1, el.scrollWidth - el.clientWidth)),
+      );
     };
     const on = () => (raf ||= requestAnimationFrame(paint));
     paint();
@@ -592,7 +693,10 @@ function useStrip(startAt = 0) {
     const el = ref.current!;
     const all = el.children;
     const k = all[Math.min(all.length - 1, Math.max(0, active + d))] as HTMLElement;
-    el.scrollTo({ left: k.offsetLeft + k.offsetWidth / 2 - el.clientWidth / 2, behavior: "smooth" });
+    el.scrollTo({
+      left: k.offsetLeft + k.offsetWidth / 2 - el.clientWidth / 2,
+      behavior: "smooth",
+    });
   };
   return { ref, active, go };
 }
@@ -641,7 +745,14 @@ export function Works() {
       <div className="timeline">
         <div className="film" ref={ref} tabIndex={0} role="group" aria-label="Лента видеоработ">
           {works.map((v, i) => (
-            <Thumb key={v.title} video={v} list={works} place="works" hint={i === 1 ? "Нажмите, чтобы посмотреть" : undefined} className={`${i === active ? "active" : ""} ${v.ratio === "16/9" ? "wide" : ""}`} />
+            <Thumb
+              key={v.title}
+              video={v}
+              list={works}
+              place="works"
+              hint={i === 1 ? "Нажмите, чтобы посмотреть" : undefined}
+              className={`${i === active ? "active" : ""} ${v.ratio === "16/9" ? "wide" : ""}`}
+            />
           ))}
         </div>
         <i className="needle" aria-hidden />
@@ -653,14 +764,18 @@ export function Works() {
 
 /* ---------- Отзывы ---------- */
 
-const shots: Slide[] = reviews.flatMap((r) => (r.type === "shot" ? [{ image: r.src, title: `${r.name}, ${r.role}`, ratio: r.ratio }] : []));
+const shots: Slide[] = reviews.flatMap((r) =>
+  r.type === "shot" ? [{ image: r.src, title: `${r.name}, ${r.role}`, ratio: r.ratio }] : [],
+);
 const reviewVideos = reviews.flatMap((r) => (r.type === "video" ? [r.video] : []));
 
 function ReviewCard({ r }: { r: Review }) {
   return (
     <figure className={`review card ${r.type}`}>
       {r.type === "video" && <Thumb video={r.video} list={reviewVideos} place="reviews" />}
-      {r.type === "shot" && <Shot src={r.src} alt={`Отзыв: ${r.name}, ${r.role}`} ratio={r.ratio} list={shots} />}
+      {r.type === "shot" && (
+        <Shot src={r.src} alt={`Отзыв: ${r.name}, ${r.role}`} ratio={r.ratio} list={shots} />
+      )}
       {r.quote && <blockquote>«{r.quote}»</blockquote>}
       {r.type === "video" && r.note && <p>{r.note}</p>}
       {r.type === "voice" && <VoicePlayer voice={r.voice} name={r.name} />}
@@ -683,11 +798,11 @@ export function Reviews() {
       </div>
       <SwipeHint />
       <div className="strip-wrap">
-      <div className="review-strip" ref={ref} tabIndex={0} role="group" aria-label="Отзывы">
-        {reviews.map((r, i) => (
-          <ReviewCard key={i} r={r} />
-        ))}
-      </div>
+        <div className="review-strip" ref={ref} tabIndex={0} role="group" aria-label="Отзывы">
+          {reviews.map((r, i) => (
+            <ReviewCard key={i} r={r} />
+          ))}
+        </div>
         <Arrows go={go} what="Отзывы" />
         <StripBar />
       </div>

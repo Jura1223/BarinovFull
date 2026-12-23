@@ -4,7 +4,18 @@ import { hero } from "@/content/site";
 import { href } from "@/lib/paths";
 import { BackHome, Frame } from "@/site/Frame";
 import { Facts, Hero } from "@/site/Hero";
-import { Brands, Cases, Clients, Faq, People, Process, Projects, Reviews, Services, Works } from "@/site/sections";
+import {
+  Brands,
+  Cases,
+  Clients,
+  Faq,
+  People,
+  Process,
+  Projects,
+  Reviews,
+  Services,
+  Works,
+} from "@/site/sections";
 import { Icon, TgButton } from "@/site/ui";
 
 /** Каждая страница собирается в отдельный HTML-файл (scripts/prerender.mjs), адрес определяет, что показать. */

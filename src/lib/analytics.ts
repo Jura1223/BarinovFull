@@ -39,7 +39,12 @@ export function initAnalytics() {
   s.async = true;
   s.src = "https://mc.yandex.ru/metrika/tag.js";
   document.head.appendChild(s);
-  w.ym(id, "init", { clickmap: true, trackLinks: true, accurateTrackBounce: true, webvisor: settings.webvisor });
+  w.ym(id, "init", {
+    clickmap: true,
+    trackLinks: true,
+    accurateTrackBounce: true,
+    webvisor: settings.webvisor,
+  });
 
   const from = new URLSearchParams(location.search).get("utm_source") + " " + document.referrer;
   const ai = AI_SOURCES.find(([re]) => re.test(from));

@@ -26,6 +26,8 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      - name: Typecheck and lint
+        run: npm run typecheck && npm run lint
       - name: Build
         # Сайт живёт на своём домене yurabarinov.ru, то есть в корне "/".
         # Для проверки на адресе jura1223.github.io/BarinovFull/ (когда домен отключён)
