@@ -76,7 +76,12 @@ export function Thumb({ video, list, place, hint, className = "" }: { video: Vid
   return (
     <button type="button" className={`thumb ${className}`} data-cursor="Смотреть" onClick={() => open(slides, slides.indexOf(video), place)} aria-label={`Смотреть: ${video.title}`}>
       <Img src={video.poster} alt={video.title} />
-      {video.views && <span className="views">{video.views} просмотров</span>}
+      {video.views && (
+        <span className="views">
+          {video.views}
+          <i> просмотров</i>
+        </span>
+      )}
       {hint && <span className="hint">{hint}</span>}
       <span className="play" aria-hidden>
         <Icon name="play" />
@@ -85,13 +90,14 @@ export function Thumb({ video, list, place, hint, className = "" }: { video: Vid
   );
 }
 
-export function Shot({ src, alt, ratio, list, className = "" }: { src: string; alt: string; ratio: string; list?: Slide[]; className?: string }) {
+/** thumb: крупно обрезанная версия для страницы, по нажатию откроется целый скриншот src. */
+export function Shot({ src, thumb, alt, ratio, list, className = "" }: { src: string; thumb?: string; alt: string; ratio: string; list?: Slide[]; className?: string }) {
   const open = useViewer();
   const slides = list ?? [{ image: src, title: alt, ratio }];
   const i = Math.max(0, slides.findIndex((s) => "image" in s && s.image === src));
   return (
     <button type="button" className={`shot ${className}`} data-cursor="Увеличить" onClick={() => open(slides, i, "shot")} aria-label={`Увеличить: ${alt}`}>
-      <Img src={src} alt={alt} />
+      <Img src={thumb ?? src} alt={alt} />
     </button>
   );
 }

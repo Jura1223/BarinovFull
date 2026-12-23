@@ -65,18 +65,16 @@ export function Hero() {
   );
 }
 
-/** Главные цифры. Отзывы и заказы на Kwork стоят парой через оранжевую черту. */
+/** Главные цифры в один ряд. Отзывы на Kwork и общее число отзывов разделяет оранжевая черта. */
 export function Facts({ className = "" }: { className?: string }) {
-  const cell = (f: { value: string; label: string }) => (
-    <div key={f.label}>
-      <dt>{f.label}</dt>
-      <dd>{f.value}</dd>
-    </div>
-  );
   return (
-    <div className={`facts ${className}`}>
-      <dl>{hero.facts.map(cell)}</dl>
-      <dl className="facts-kwork">{hero.kwork.map(cell)}</dl>
-    </div>
+    <dl className={`facts ${className}`}>
+      {hero.facts.map((f) => (
+        <div key={f.label} className={f.split ? "split" : ""}>
+          <dt>{f.label}</dt>
+          <dd>{f.value}</dd>
+        </div>
+      ))}
+    </dl>
   );
 }

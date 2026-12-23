@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import {
   alsoWorked,
   backstage,
@@ -249,8 +249,8 @@ function Growth() {
       <div className="proof">
         {proofs.map((p, i) => "image" in p && (
           <figure key={p.image}>
-            <Shot src={p.image} alt={p.title} ratio={p.ratio} list={proofs} />
-            <figcaption>{i ? "Сейчас: 742 тыс." : "До: 15,1 тыс."}</figcaption>
+            <Shot src={p.image} thumb={i ? "/images/profiles/vorontsov-new.webp" : "/images/profiles/vorontsov-old.webp"} alt={p.title} ratio={p.ratio} list={proofs} />
+            <figcaption>{i ? "Сейчас" : "Было"}</figcaption>
           </figure>
         ))}
       </div>
@@ -258,18 +258,31 @@ function Growth() {
   );
 }
 
-function Strip({ videos, place }: { videos: Video[]; place: string }) {
+/** Ряд роликов. На узком экране листается пальцем или мышью, полоска показывает, сколько впереди. */
+function Slider({ children }: { children: ReactNode }) {
+  const { ref } = useStrip();
   return (
-    <div className="strip">
-      {videos.map((x) => (
-        <figure key={x.title}>
-          <Thumb video={x} list={videos} place={place} />
-          <figcaption>{x.title.split(", ")[1]}</figcaption>
-        </figure>
-      ))}
+    <div className="strip-wrap">
+      <div className="strip" ref={ref} tabIndex={0} role="group" aria-label="Ролики, можно листать вбок">
+        {children}
+      </div>
+      <StripBar />
     </div>
   );
 }
+
+/** Просмотры уже видны на обложках, поэтому подписей снизу нет. */
+function Strip({ videos, place }: { videos: Video[]; place: string }) {
+  return (
+    <Slider>
+      {videos.map((x) => (
+        <Thumb key={x.title} video={x} list={videos} place={place} />
+      ))}
+    </Slider>
+  );
+}
+
+const vitaly: Slide[] = gogunsky.shots.map((x) => ({ image: x.src, title: x.alt, ratio: "348/532" }));
 
 export function Cases() {
   const v = vorontsov;
@@ -291,7 +304,10 @@ export function Cases() {
               {vv.map((x) => (
                 <figure key={x.title}>
                   <Thumb video={x} list={vv} place="case_vorontsov" className="tall" />
-                  <figcaption>{x === v.review ? "Видеоотзыв Игоря" : "Видеокейс"}</figcaption>
+                  <figcaption>
+                    <b>{x === v.review ? "Видеоотзыв Игоря" : "Видеокейс"}</b>
+                    {x === v.review && <span>«Если хотите реально офигенного рилсмейкера себе, Юра это тот, кто вам нужен»</span>}
+                  </figcaption>
                 </figure>
               ))}
             </div>
@@ -299,24 +315,19 @@ export function Cases() {
           <Tiles c={v} />
           <BeforeAfter c={v} />
           <Done c={v} />
-          <h4 className="sub">Ролики Игоря</h4>
+          <h4 className="sub">Ролики для Игоря</h4>
           <Strip videos={v.videos!} place="case_vorontsov" />
         </article>
 
         <article id={g.id} className="case">
           <CaseHead c={g} />
           <Tiles c={g} />
-          <h4 className="sub">Ролики Виталия</h4>
-          <div className="strip">
+          <h4 className="sub">Ролики для Виталия</h4>
+          <Slider>
             {g.shots.map((x) => (
-              <figure key={x.src}>
-                <span className="thumb still">
-                  <Img src={x.src} alt={x.alt} />
-                </span>
-                <figcaption>{x.views}</figcaption>
-              </figure>
+              <Shot key={x.src} src={x.src} alt={x.alt} ratio="348/532" list={vitaly} />
             ))}
-          </div>
+          </Slider>
           <BeforeAfter c={g} />
           <Done c={g} />
         </article>
@@ -346,13 +357,15 @@ export function Cases() {
             {bv.map((x) => (
               <figure key={x.title}>
                 <Thumb video={x} list={bv} place="case_butuzov" className="tall" />
-                <figcaption>{x === b.review ? "Видеоотзыв Павла" : "Видеокейс"}</figcaption>
+                <figcaption>
+                  <b>{x === b.review ? "Видеоотзыв Павла" : "Видеокейс"}</b>
+                  {x === b.review && <span>Слушал подкаст с Павлом, а там меня упоминают и нахваливают</span>}
+                </figcaption>
               </figure>
             ))}
             {b.videos!.map((x) => (
               <figure key={x.title}>
                 <Thumb video={x} list={b.videos} place="case_butuzov" className="tall" />
-                <figcaption>{x.title.split(", ")[1]}</figcaption>
               </figure>
             ))}
           </div>
@@ -649,6 +662,7 @@ function ReviewCard({ r }: { r: Review }) {
       {r.type === "video" && <Thumb video={r.video} list={reviewVideos} place="reviews" />}
       {r.type === "shot" && <Shot src={r.src} alt={`Отзыв: ${r.name}, ${r.role}`} ratio={r.ratio} list={shots} />}
       {r.quote && <blockquote>«{r.quote}»</blockquote>}
+      {r.type === "video" && r.note && <p>{r.note}</p>}
       {r.type === "voice" && <VoicePlayer voice={r.voice} name={r.name} />}
       <figcaption>
         <b>{r.name}</b>
@@ -681,9 +695,8 @@ export function Reviews() {
         <h3 className="t2 rv">И ещё 1800+ отзывов на Kwork</h3>
         <ul>
           {kworkReviews.map((r) => (
-            <li key={r.nick} className="card">
-              <blockquote>{r.text}</blockquote>
-              <p className="muted">{r.nick}, отзыв на Kwork</p>
+            <li key={r.src}>
+              <Img src={r.src} alt={r.alt} />
             </li>
           ))}
         </ul>
@@ -718,7 +731,7 @@ export function Process() {
         <h3 className="t2 rv backstage-title">{backstage.title}</h3>
         <ul className="backstage">
           {backstage.items.map((x) => (
-            <li key={x.src}>
+            <li key={x.src} style={{ "--ar": x.ratio } as CSSProperties}>
               <Shot src={x.src} alt={x.alt} ratio={x.ratio} />
               <p className="muted">{x.caption}</p>
             </li>
