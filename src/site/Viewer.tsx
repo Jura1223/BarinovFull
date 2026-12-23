@@ -76,8 +76,7 @@ function Viewer({
   const start = useRef<{ x: number; y: number } | null>(null);
   const many = slides.length > 1;
   const slide = slides[index];
-  const at = (d: number) => (index + d + slides.length) % slides.length;
-  const go = (d: number) => many && onIndex(at(d));
+  const go = (d: number) => many && onIndex((index + d + slides.length) % slides.length);
   const goRef = useRef(go);
   goRef.current = go;
 
@@ -102,6 +101,8 @@ function Viewer({
       else if (Math.abs(scrollY - base) > 24) onClose();
     };
     root.inert = true;
+    // Свой курсор и подпись «Смотреть» отдыхают, пока открыт ролик
+    document.documentElement.classList.add("viewing");
     if (mouse) addEventListener("scroll", onScroll, { passive: true });
     else document.documentElement.style.overflow = "hidden";
     closeRef.current?.focus({ preventScroll: true });
@@ -113,6 +114,7 @@ function Viewer({
     addEventListener("keydown", onKey);
     return () => {
       root.inert = false;
+      document.documentElement.classList.remove("viewing");
       document.documentElement.style.overflow = scroll;
       removeEventListener("scroll", onScroll);
       removeEventListener("keydown", onKey);
@@ -122,9 +124,21 @@ function Viewer({
 
   const [w, h] = (slide.ratio ?? "9/16").split("/").map(Number);
 
+  const arrow = (d: 1 | -1) => (
+    <button
+      type="button"
+      className={`round viewer-arrow ${d > 0 ? "next" : "prev"}`}
+      onClick={() => go(d)}
+      aria-label={d > 0 ? "Следующее" : "Предыдущее"}
+    >
+      <Icon name={d > 0 ? "right" : "left"} />
+    </button>
+  );
+
   return createPortal(
     <div
-      className="viewer"
+      className={`viewer ${w > h * 1.2 ? "wide" : ""}`}
+      style={{ "--r": w / h } as CSSProperties}
       role="dialog"
       aria-modal="true"
       aria-label={slide.title}
@@ -153,55 +167,22 @@ function Viewer({
       </div>
 
       <div className="viewer-stage" onClick={(e) => e.target === e.currentTarget && onClose()}>
-        {many && <Side slide={slides[at(-1)]} dir="prev" onClick={() => go(-1)} />}
-        <div className="viewer-frame" style={{ "--r": w / h } as CSSProperties}>
+        <div className="viewer-frame">
           {isImage(slide) ? (
             <img key={slide.image} src={slide.image} alt={slide.title} />
           ) : (
             <Player key={slide.title + index} video={slide} place={place} />
           )}
         </div>
-        {many && <Side slide={slides[at(1)]} dir="next" onClick={() => go(1)} />}
       </div>
 
       <div className="viewer-foot">
-        {many && (
-          <button type="button" className="round" onClick={() => go(-1)} aria-label="Предыдущее">
-            <Icon name="left" />
-          </button>
-        )}
+        {many && arrow(-1)}
         <p>{slide.title}</p>
-        {many && (
-          <button type="button" className="round" onClick={() => go(1)} aria-label="Следующее">
-            <Icon name="right" />
-          </button>
-        )}
+        {many && arrow(1)}
       </div>
     </div>,
     document.body,
-  );
-}
-
-/** Соседний ролик по краям экрана (только на широких экранах). */
-function Side({
-  slide,
-  dir,
-  onClick,
-}: {
-  slide: Slide;
-  dir: "prev" | "next";
-  onClick: () => void;
-}) {
-  return (
-    <button
-      type="button"
-      className={`viewer-side ${dir}`}
-      onClick={onClick}
-      tabIndex={-1}
-      aria-hidden
-    >
-      <img src={isImage(slide) ? slide.image : slide.poster} alt="" />
-    </button>
   );
 }
 
@@ -254,14 +235,16 @@ function Player({ video, place }: { video: Video; place: string }) {
         controls
         autoPlay
         playsInline
-        onPlay={started}
+        loop
+        onPlaying={started}
         onTimeUpdate={(e) => progress(e.currentTarget.currentTime, e.currentTarget.duration)}
       />
     );
 
   const [oid, vid] = (video.vk ?? "").split("_");
+  // loop=1 из документации VK: ролик идёт по кругу и не доходит до экрана с чужими видео
   const src = video.vk
-    ? `https://vk.com/video_ext.php?oid=${oid}&id=${vid}&hd=2&autoplay=1&js_api=1`
+    ? `https://vk.com/video_ext.php?oid=${oid}&id=${vid}&hd=2&autoplay=1&loop=1&js_api=1`
     : `https://www.youtube-nocookie.com/embed/${video.yt}?autoplay=1&rel=0&playsinline=1`;
   const direct = video.vk
     ? `https://vk.com/video${video.vk}`
@@ -280,7 +263,8 @@ function Player({ video, place }: { video: Video; place: string }) {
         allowFullScreen
         onLoad={() => {
           setReady(true);
-          if (!video.vk) return started();
+          // YouTube не сообщает о старте без своего скрипта. Загрузку окна за просмотр не выдаём
+          if (!video.vk) return;
           loadVk()
             .then((VK) => {
               if (!frame.current) return;
