@@ -276,6 +276,65 @@ for (const [name, size] of [
     await page.done();
   });
 
+/** Подпись у курсора видна человеку? */
+const label = (page) =>
+  page.evaluate(() => {
+    const box = document.querySelector(".cursor-label");
+    const tag = box.firstElementChild;
+    const shown = getComputedStyle(box).display !== "none" && +getComputedStyle(tag).opacity > 0.02;
+    return shown ? tag.textContent : "";
+  });
+
+// Раньше «Смотреть» пропадало только при движении мыши и оставалось висеть поверх ролика
+for (const [text, slug, selector] of [
+  ["Смотреть", "", "#works .film button.active"],
+  ["Смотреть", "", "#butuzov .said-video button"],
+  ["Увеличить", "", "#vorontsov .proof button"],
+  ["Увеличить", "", ".kwork button"],
+])
+  test(`Подпись «${text}» не остаётся поверх просмотра, мышь неподвижна: ${selector}`, async () => {
+    const page = await open(slug);
+    const thumb = page.locator(selector).first();
+    await thumb.evaluate((e) => e.scrollIntoView({ block: "center", behavior: "instant" }));
+    await settle(page);
+    const b = await thumb.boundingBox();
+    await page.mouse.move(b.x + b.width / 2 - 9, b.y + b.height / 2);
+    await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2);
+    await page.waitForTimeout(400);
+    assert.equal(await label(page), text, "подпись не появилась при наведении");
+
+    // Дальше мышь не двигаем вообще
+    const clean = async (when) => assert.equal(await label(page), "", when);
+    await page.mouse.down();
+    await page.mouse.up();
+    await page.waitForSelector(".viewer");
+    await page.waitForTimeout(500);
+    await clean("висит после открытия");
+    await page.keyboard.press("Space");
+    await page.waitForTimeout(200);
+    await clean("висит после паузы");
+    await page.keyboard.press("ArrowRight");
+    await page.waitForTimeout(400);
+    await clean("висит после переключения");
+    await page.keyboard.press("Escape");
+    await page.waitForSelector(".viewer", { state: "detached" });
+    await page.waitForTimeout(400);
+    await clean("вернулась сама после закрытия");
+    await page.mouse.move(b.x + b.width / 2 + 6, b.y + b.height / 2);
+    await page.waitForTimeout(400);
+    assert.equal(await label(page), text, "после закрытия подпись больше не работает");
+    await page.done();
+  });
+
+test("Телефон: подписи у курсора нет", async () => {
+  const page = await open("", { size: PHONE });
+  await page.locator("#works .film button.active").tap();
+  await page.waitForSelector(".viewer");
+  await page.waitForTimeout(300);
+  assert.equal(await label(page), "");
+  await page.done();
+});
+
 test("Отзывы: стрелки листают, скриншот увеличивается", async () => {
   // На телефоне ленту листают пальцем, стрелки появляются с планшета
   const page = await open("", { size: { width: 768, height: 1024 } });

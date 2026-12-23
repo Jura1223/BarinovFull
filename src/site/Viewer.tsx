@@ -3,6 +3,7 @@ import {
   useCallback,
   useContext,
   useEffect,
+  useLayoutEffect,
   useRef,
   useState,
   type CSSProperties,
@@ -80,6 +81,17 @@ function Viewer({
   const goRef = useRef(go);
   goRef.current = go;
 
+  // Свой курсор и подпись «Смотреть» отдыхают, пока открыт просмотр. Событие сбрасывает подпись
+  // сразу, даже если мышь неподвижна: на открытии и на закрытии
+  useLayoutEffect(() => {
+    document.documentElement.classList.add("viewing");
+    dispatchEvent(new Event("viewer-toggle"));
+    return () => {
+      document.documentElement.classList.remove("viewing");
+      dispatchEvent(new Event("viewer-toggle"));
+    };
+  }, []);
+
   useEffect(() => {
     const root = document.getElementById("root")!;
     const back = document.activeElement as HTMLElement | null;
@@ -101,8 +113,6 @@ function Viewer({
       else if (Math.abs(scrollY - base) > 24) onClose();
     };
     root.inert = true;
-    // Свой курсор и подпись «Смотреть» отдыхают, пока открыт ролик
-    document.documentElement.classList.add("viewing");
     if (mouse) addEventListener("scroll", onScroll, { passive: true });
     else document.documentElement.style.overflow = "hidden";
     closeRef.current?.focus({ preventScroll: true });
@@ -114,7 +124,6 @@ function Viewer({
     addEventListener("keydown", onKey);
     return () => {
       root.inert = false;
-      document.documentElement.classList.remove("viewing");
       document.documentElement.style.overflow = scroll;
       removeEventListener("scroll", onScroll);
       removeEventListener("keydown", onKey);

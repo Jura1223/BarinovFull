@@ -275,10 +275,12 @@ function CursorLabel() {
     };
     addEventListener("pointermove", move, { passive: true });
     addEventListener("scroll", hide, { passive: true });
+    addEventListener("viewer-toggle", hide);
     document.documentElement.addEventListener("pointerleave", hide);
     return () => {
       removeEventListener("pointermove", move);
       removeEventListener("scroll", hide);
+      removeEventListener("viewer-toggle", hide);
       document.documentElement.removeEventListener("pointerleave", hide);
     };
   }, []);
