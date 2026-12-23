@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { contacts, drafts, finalCta, metaNote } from "@/content/site";
+import { contacts, drafts, finalCta, agentNote, metaNote } from "@/content/site";
 import { settings } from "@/content/settings";
 import { track } from "@/lib/analytics";
 import { useReveal } from "@/lib/fx";
@@ -20,6 +20,8 @@ const nav = [
 export function Frame({ slug, children, contactDraft }: { slug: string; children: ReactNode; contactDraft?: string }) {
   useReveal();
   useHashInDetails();
+  useSmoothDetails();
+  useGlow();
   return (
     <ViewerProvider>
       <a className="skip" href="#main">
@@ -29,8 +31,8 @@ export function Frame({ slug, children, contactDraft }: { slug: string; children
       <main id="main">{children}</main>
       <Contact draft={contactDraft} />
       <Footer slug={slug} />
-      <Sticky />
-      <PlayCursor />
+      <Sticky home={slug === ""} />
+      <CursorLabel />
     </ViewerProvider>
   );
 }
@@ -107,8 +109,8 @@ function Header({ slug }: { slug: string }) {
             </a>
           ))}
         </nav>
-        <TgButton goal="tg_header" draft={drafts.project} kind="line" className="header-cta">
-          Написать Юре
+        <TgButton goal="tg_header" draft={drafts.project} kind="ghost" className="header-cta">
+          Обсудить проект
         </TgButton>
         <button ref={burger} type="button" className="burger" aria-expanded={open} aria-controls="menu" aria-label={open ? "Закрыть меню" : "Открыть меню"} onClick={() => setOpen((v) => !v)}>
           <i />
@@ -142,7 +144,7 @@ function Contact({ draft = drafts.project }: { draft?: string }) {
           <h2 className="t1">{finalCta.title}</h2>
           <p>{finalCta.sub}</p>
           <TgButton goal="tg_contacts" detail="button" draft={draft} className="dark">
-            Обсудить проект
+            Написать в Telegram
           </TgButton>
           <ul className="contact-links">
             {contactLinks.map((c) => (
@@ -188,7 +190,11 @@ function Footer({ slug }: { slug: string }) {
             Telegram-канал с работами
           </a>
         </nav>
-        <p className="fine">{metaNote}</p>
+        <p className="fine">
+          {metaNote}
+          <br />
+          {agentNote}
+        </p>
         {settings.metrikaId && <p className="fine">Сайт использует Яндекс Метрику и файлы cookie, чтобы считать посещения.</p>}
       </div>
     </footer>
@@ -196,7 +202,7 @@ function Footer({ slug }: { slug: string }) {
 }
 
 /** Липкая панель на телефоне. Прячется на первом экране и у контактов. */
-function Sticky() {
+function Sticky({ home }: { home: boolean }) {
   const [on, setOn] = useState(false);
   useEffect(() => {
     let atContact = false;
@@ -218,55 +224,124 @@ function Sticky() {
       <TgButton goal="tg_sticky" draft={drafts.project}>
         Написать в Telegram
       </TgButton>
-      <a className="btn line" href={href("/#works")} aria-label="Смотреть видеоработы">
-        <Icon name="play" />
-        <span>Видео</span>
-      </a>
+      {home ? (
+        <a className="btn line" href="#works" aria-label="Смотреть видеоработы">
+          <Icon name="play" />
+          <span>Видео</span>
+        </a>
+      ) : (
+        <BackHome className="btn line" short />
+      )}
     </div>
   );
 }
 
-/** Авторский курсор над видео: круг «Смотреть». Только для мыши. */
-function PlayCursor() {
+/** Подпись у курсора: «Смотреть», «Увеличить»… Текст берётся из data-cursor. Сам курсор-стрелка задан в стилях, поэтому не отстаёт от мыши. */
+function CursorLabel() {
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    if (!matchMedia("(hover: hover) and (pointer: fine)").matches || !document.documentElement.classList.contains("fx")) return;
+    if (!matchMedia("(hover: hover) and (pointer: fine)").matches) return;
     const el = ref.current!;
-    let x = 0;
-    let y = 0;
-    let cx = 0;
-    let cy = 0;
-    let raf = 0;
-    let on = false;
-    const loop = () => {
-      cx += (x - cx) * 0.22;
-      cy += (y - cy) * 0.22;
-      el.style.transform = `translate(${cx}px, ${cy}px)`;
-      raf = on || Math.abs(x - cx) > 0.5 ? requestAnimationFrame(loop) : 0;
-    };
+    let text = "";
     const move = (e: PointerEvent) => {
-      const hit = Boolean((e.target as Element).closest?.("[data-cursor]"));
-      x = e.clientX;
-      y = e.clientY;
-      if (hit && !on) {
-        cx = x;
-        cy = y;
+      const t = (e.target as Element).closest?.<HTMLElement>("[data-cursor]")?.dataset.cursor ?? "";
+      if (t) {
+        const flip = e.clientX > innerWidth - 190;
+        el.style.transform = `translate3d(${e.clientX + (flip ? -14 : 20)}px,${e.clientY + 20}px,0)${flip ? " translateX(-100%)" : ""}`;
       }
-      if (hit !== on) {
-        on = hit;
-        el.classList.toggle("on", hit);
-      }
-      if (on && !raf) raf = requestAnimationFrame(loop);
+      if (t === text) return;
+      text = t;
+      if (t) el.firstElementChild!.textContent = t;
+      el.classList.toggle("on", Boolean(t));
+    };
+    const hide = () => {
+      text = "";
+      el.classList.remove("on");
     };
     addEventListener("pointermove", move, { passive: true });
+    addEventListener("scroll", hide, { passive: true });
+    document.documentElement.addEventListener("pointerleave", hide);
     return () => {
       removeEventListener("pointermove", move);
-      cancelAnimationFrame(raf);
+      removeEventListener("scroll", hide);
+      document.documentElement.removeEventListener("pointerleave", hide);
     };
   }, []);
   return (
-    <div ref={ref} className="play-cursor" aria-hidden>
-      <span>Смотреть</span>
+    <div ref={ref} className="cursor-label" aria-hidden>
+      <span />
     </div>
   );
+}
+
+/** Возврат на главную. Если человек пришёл с неё, возвращаем ровно туда, где он был. */
+export function BackHome({ className = "back", short = false }: { className?: string; short?: boolean }) {
+  return (
+    <a
+      className={className}
+      href={href("/")}
+      onClick={(e) => {
+        if (e.ctrlKey || e.metaKey || e.shiftKey || !document.referrer || history.length < 2) return;
+        const from = new URL(document.referrer);
+        if (from.origin !== location.origin || from.pathname !== new URL(href("/"), location.href).pathname) return;
+        e.preventDefault();
+        history.back();
+      }}
+    >
+      <Icon name="left" />
+      <span>{short ? "На главную" : "Вернуться на главную"}</span>
+    </a>
+  );
+}
+
+/** Списки <details> раскрываются и закрываются плавно. В одной группе (data-group) открыт только один. */
+function useSmoothDetails() {
+  useEffect(() => {
+    if (!document.documentElement.classList.contains("fx")) return;
+    const running = new WeakMap<HTMLDetailsElement, Animation>();
+    const slide = (d: HTMLDetailsElement, open: boolean) => {
+      const from = d.offsetHeight;
+      running.get(d)?.cancel();
+      d.classList.toggle("closing", !open);
+      if (open) d.open = true;
+      const frame = d.offsetHeight - d.clientHeight;
+      const to = open ? d.offsetHeight : (d.firstElementChild as HTMLElement).offsetHeight + frame;
+      d.style.overflow = "clip";
+      const a = d.animate({ height: [`${from}px`, `${to}px`] }, { duration: Math.min(620, 320 + Math.abs(to - from) * 0.35), easing: "cubic-bezier(.3,.7,.1,1)" });
+      running.set(d, a);
+      a.onfinish = () => {
+        if (!open) d.open = false;
+        d.classList.remove("closing");
+        d.style.overflow = "";
+        running.delete(d);
+      };
+    };
+    const click = (e: MouseEvent) => {
+      const sum = (e.target as Element).closest?.("summary");
+      const d = sum?.parentElement as HTMLDetailsElement | undefined;
+      if (!d) return;
+      e.preventDefault();
+      const open = !d.open || d.classList.contains("closing");
+      if (open && d.dataset.group) d.parentElement!.querySelectorAll<HTMLDetailsElement>(`details[data-group="${d.dataset.group}"][open]`).forEach((o) => o !== d && slide(o, false));
+      slide(d, open);
+    };
+    document.addEventListener("click", click);
+    return () => document.removeEventListener("click", click);
+  }, []);
+}
+
+/** Мягкий свет под курсором на карточках .glow */
+function useGlow() {
+  useEffect(() => {
+    if (!matchMedia("(hover: hover) and (pointer: fine)").matches) return;
+    const move = (e: PointerEvent) => {
+      const c = (e.target as Element).closest?.<HTMLElement>(".glow");
+      if (!c) return;
+      const r = c.getBoundingClientRect();
+      c.style.setProperty("--mx", `${e.clientX - r.left}px`);
+      c.style.setProperty("--my", `${e.clientY - r.top}px`);
+    };
+    addEventListener("pointermove", move, { passive: true });
+    return () => removeEventListener("pointermove", move);
+  }, []);
 }

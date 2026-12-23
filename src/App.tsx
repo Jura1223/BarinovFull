@@ -2,10 +2,10 @@ import { faq } from "@/content/site";
 import { about, servicePages, type ServicePage } from "@/content/pages";
 import { hero } from "@/content/site";
 import { href } from "@/lib/paths";
-import { Frame } from "@/site/Frame";
+import { BackHome, Frame } from "@/site/Frame";
 import { Hero } from "@/site/Hero";
 import { Brands, Cases, Clients, Faq, Process, Projects, Reviews, Services, Works } from "@/site/sections";
-import { TgButton } from "@/site/ui";
+import { Icon, TgButton } from "@/site/ui";
 
 /** Каждая страница собирается в отдельный HTML-файл (scripts/prerender.mjs), адрес определяет, что показать. */
 export function App({ slug }: { slug: string }) {
@@ -32,21 +32,12 @@ function Home() {
   );
 }
 
-function Crumbs({ here }: { here: string }) {
-  return (
-    <nav className="crumbs" aria-label="Вы здесь">
-      <a href={href("/")}>Главная</a>
-      <span aria-current="page">{here}</span>
-    </nav>
-  );
-}
-
 function ServiceView({ page: p }: { page: ServicePage }) {
   return (
     <Frame slug={p.slug} contactDraft={p.draft}>
       <section className="page-head">
         <div className="rail">
-          <Crumbs here={p.h1} />
+          <BackHome />
           <h1 className="t0">{p.h1}</h1>
           <p className="lead">{p.lead}</p>
           <TgButton goal="tg_service" detail={p.goal} draft={p.draft}>
@@ -71,7 +62,7 @@ function ServiceView({ page: p }: { page: ServicePage }) {
           <h2 className="t1 rv">{p.includes.title}</h2>
           <dl className="includes">
             {p.includes.items.map((i) => (
-              <div key={i.t}>
+              <div key={i.t} className="sheet">
                 <dt className="t3">{i.t}</dt>
                 <dd>{i.d}</dd>
               </div>
@@ -99,8 +90,8 @@ function ServiceView({ page: p }: { page: ServicePage }) {
           <ul className="case-links">
             {p.cases.items.map((c) => (
               <li key={c.id}>
-                <a href={href(`/#${c.id}`)}>
-                  <h3 className="t3">{c.name}</h3>
+                <a className="card glow" href={href(`/#${c.id}`)}>
+                  <h3 className="name">{c.name}</h3>
                   <p className="muted">{c.what}</p>
                   <b>{c.result}</b>
                 </a>
@@ -115,12 +106,16 @@ function ServiceView({ page: p }: { page: ServicePage }) {
 
       <section className="block next">
         <div className="rail">
-          <h2 className="label">Другие форматы</h2>
-          {p.next.map((n) => (
-            <a key={n.slug} className="go t2" href={href(`/${n.slug}/`)}>
-              {n.label}
-            </a>
-          ))}
+          <h2 className="t2">Другие форматы</h2>
+          <div className="next-links">
+            {p.next.map((n) => (
+              <a key={n.slug} className="card glow" href={href(`/${n.slug}/`)}>
+                <span className="t3">{n.label}</span>
+                <Icon name="right" />
+              </a>
+            ))}
+          </div>
+          <BackHome className="btn ghost" />
         </div>
       </section>
     </Frame>
@@ -133,7 +128,7 @@ function About() {
     <Frame slug="about">
       <section className="page-head">
         <div className="rail">
-          <Crumbs here="Обо мне и проектах" />
+          <BackHome />
           <h1 className="t0">{a.h1}</h1>
           <p className="lead">{a.lead}</p>
         </div>
@@ -147,7 +142,7 @@ function About() {
             ))}
           </div>
           <div>
-            <dl className="facts static">
+            <dl className="facts static glass">
               {hero.facts.map((f) => (
                 <div key={f.label}>
                   <dt>{f.label}</dt>
@@ -166,8 +161,8 @@ function About() {
           <ul className="case-links">
             {servicePages[0].cases.items.map((c) => (
               <li key={c.id}>
-                <a href={href(`/#${c.id}`)}>
-                  <h3 className="t3">{c.name}</h3>
+                <a className="card glow" href={href(`/#${c.id}`)}>
+                  <h3 className="name">{c.name}</h3>
                   <p className="muted">{c.what}</p>
                   <b>{c.result}</b>
                 </a>
@@ -181,7 +176,7 @@ function About() {
 
       <section className="block">
         <div className="rail">
-          <Brands full />
+          <Brands />
         </div>
       </section>
 
@@ -190,7 +185,7 @@ function About() {
           <h2 className="t1 rv">{a.problems.title}</h2>
           <dl className="pairs">
             {a.problems.pairs.map(([q, w]) => (
-              <div key={q}>
+              <div key={q} className="sheet">
                 <dt>{q}</dt>
                 <dd>{w}</dd>
               </div>

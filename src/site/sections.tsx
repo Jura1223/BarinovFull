@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import {
   alsoWorked,
   brands,
@@ -33,22 +33,27 @@ export function Clients() {
         <h2 className="t1 rv">С кем я работал</h2>
         <ul className="cast">
           {clients.map((c) => {
+            const out = c.href?.startsWith("http");
             const body = (
               <>
-                <span className="grade" style={{ "--pos": c.pos } as CSSProperties}>
-                  <Img src={c.photo} alt={`${c.name}, ${c.role}`} />
-                  <Img src={c.photo} alt="" className="colour" />
-                </span>
+                <Img src={c.photo} alt={`${c.name}, ${c.role}`} style={{ objectPosition: c.pos } as CSSProperties} />
                 <span className="cast-text">
-                  <b>{c.name}</b>
+                  <b className="name">{c.name}</b>
                   <span>{c.role}</span>
+                  {c.subs && <strong>{c.subs}</strong>}
                   <em>{c.did}</em>
                 </span>
               </>
             );
             return (
-              <li key={c.name} className={c.big ? "big" : ""}>
-                {c.href ? <a href={c.href}>{body}</a> : <div>{body}</div>}
+              <li key={c.name} className={`rv ${c.big ? "big" : ""}`}>
+                {c.href ? (
+                  <a className="glow" href={c.href} data-cursor={out ? "Открыть профиль" : "К проекту"} {...(out ? { target: "_blank", rel: "noopener noreferrer" } : {})}>
+                    {body}
+                  </a>
+                ) : (
+                  <div className="glow">{body}</div>
+                )}
               </li>
             );
           })}
@@ -59,83 +64,88 @@ export function Clients() {
   );
 }
 
-export function Brands({ full = false }: { full?: boolean }) {
+export function Brands() {
   return (
-    <div className="brands rv">
-      <h3 className="label">{brands.title}</h3>
-      <p className="brand-names">
-        {brands.names.map((n) => (
-          <span key={n}>{n} </span>
+    <div className="brands">
+      <h3 className="t3 rv">{brands.title}</h3>
+      <ul className="logos rv">
+        {brands.items.map((b) => (
+          <li key={b.name} className="glow">
+            {b.logo && <img src={b.logo} alt={b.full ? b.name : ""} loading="lazy" decoding="async" className={b.full ? "full" : ""} />}
+            {!b.full && <span className={b.wordmark ? "wordmark" : ""}>{b.name}</span>}
+          </li>
         ))}
-      </p>
-      <p className="muted">{brands.note}</p>
-      {full ? <Also /> : (
-        <details className="more-names">
-          <summary>{alsoWorked.title} учёными, музыкантами и блогерами</summary>
-          <Also />
-        </details>
-      )}
-    </div>
-  );
-}
-
-function Also() {
-  return (
-    <div className="also">
-      {alsoWorked.groups.map((g) => (
-        <div key={g.title}>
-          <h4 className="label">{g.title}</h4>
-          <p>{g.names.join(", ")}</p>
-        </div>
-      ))}
-      <p className="outs">
-        {alsoWorked.links.map((l) => (
-          <Out key={l.href} href={l.href}>
-            {l.label}
-          </Out>
+      </ul>
+      <p className="muted brands-note">{brands.note}</p>
+      <h3 className="t3 rv">{alsoWorked.title}</h3>
+      <ul className="chips rv">
+        {alsoWorked.names.map((n) => (
+          <li key={n}>{n}</li>
         ))}
-      </p>
+      </ul>
     </div>
   );
 }
 
 /* ---------- Главные кейсы ---------- */
 
-function Row({ title, items, more }: { title: string; items?: string[]; more?: string[] }) {
-  if (!items?.length) return null;
-  return (
-    <div className="row">
-      <dt>{title}</dt>
-      <dd>
-        {items.length === 1 ? <p>{items[0]}</p> : <ul>{items.map((i) => <li key={i}>{i}</li>)}</ul>}
-        {more && (
-          <details className="inline-more">
-            <summary>Подробнее</summary>
-            <ul>{more.map((i) => <li key={i}>{i}</li>)}</ul>
-          </details>
-        )}
-      </dd>
-    </div>
-  );
-}
-
 function CaseHead({ c }: { c: MainCase }) {
   return (
     <header className="case-head">
-      <p className="label">{c.kind}</p>
-      <h3 className="t2">{c.name}</h3>
+      <p className="pill">{c.kind}</p>
+      <h3 className="name">{c.name}</h3>
       <p className="muted">{c.role}</p>
     </header>
   );
 }
 
-function CaseCta({ c, children }: { c: MainCase; children?: ReactNode }) {
+function Story({ c }: { c: MainCase }) {
   return (
-    <div className="case-cta">
-      <TgButton goal="tg_case" detail={c.id} draft={drafts.similar(c.name)} kind="line">
-        Обсудить похожую задачу
-      </TgButton>
-      {children}
+    <div className="story rv">
+      {c.story!.map((t) => (
+        <p key={t}>{t}</p>
+      ))}
+    </div>
+  );
+}
+
+function Tiles({ c }: { c: MainCase }) {
+  return (
+    <ul className="tiles rv">
+      {c.tiles!.map((t) => (
+        <li key={t.label} className="card glow">
+          <b className="num">{t.value}</b>
+          <span>{t.label}</span>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/** Было и стало рядом, между ними стрелка. */
+function BeforeAfter({ c }: { c: MainCase }) {
+  return (
+    <div className="ba rv">
+      <div className="card was">
+        <h4>Было</h4>
+        <ul>{c.before!.map((i) => <li key={i}>{i}</li>)}</ul>
+      </div>
+      <span className="ba-arrow" aria-hidden>
+        <Icon name="right" />
+      </span>
+      <div className="card now glow">
+        <h4>Стало</h4>
+        <ul>{c.result!.map((i) => <li key={i}>{i}</li>)}</ul>
+      </div>
+    </div>
+  );
+}
+
+function Done({ c }: { c: MainCase }) {
+  return (
+    <div className="card done rv">
+      <h4>Что я сделал</h4>
+      <ul className="ticks">{c.done!.map((i) => <li key={i}>{i}</li>)}</ul>
     </div>
   );
 }
@@ -144,6 +154,76 @@ const proofs: Slide[] = [
   { image: "/images/cases/vorontsov-before.webp", title: "Профиль Игоря Воронцова до работы: 15,1 тысячи подписчиков", ratio: "818/390" },
   { image: "/images/cases/vorontsov-after.webp", title: "Профиль Игоря Воронцова после: 733 тысячи подписчиков", ratio: "812/594" },
 ];
+
+/** Рост подписчиков: два столбца в одном масштабе. Число справа досчитывает, пока столбец растёт. */
+function Growth() {
+  const box = useRef<HTMLDivElement>(null);
+  const num = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const el = box.current!;
+    if (!document.documentElement.classList.contains("fx")) return;
+    let raf = 0;
+    const io = new IntersectionObserver(
+      ([e]) => {
+        if (!e.isIntersecting) return;
+        io.disconnect();
+        el.classList.add("in");
+        const t0 = performance.now();
+        const step = (t: number) => {
+          const k = Math.min(1, (t - t0) / 1900);
+          const v = 15 + 715 * (1 - Math.pow(1 - k, 3));
+          if (num.current) num.current.textContent = `${Math.round(v)}${k === 1 ? "+" : ""}`;
+          if (k < 1) raf = requestAnimationFrame(step);
+        };
+        raf = requestAnimationFrame(step);
+      },
+      { threshold: 0.35 },
+    );
+    io.observe(el);
+    return () => {
+      io.disconnect();
+      cancelAnimationFrame(raf);
+    };
+  }, []);
+  return (
+    <div className="card growth" ref={box}>
+      <p className="growth-say">
+        Начали с <b>15 тысяч</b> подписчиков, а через год стало <b>больше 730 тысяч</b>
+      </p>
+      <div className="bars">
+        <div className="bar from">
+          <b className="num">
+            15 <small>тысяч</small>
+          </b>
+          <i style={{ height: "2.05%" }} />
+          <span>Было</span>
+        </div>
+        <div className="bar-mid" aria-hidden>
+          <svg viewBox="0 0 120 200" preserveAspectRatio="none">
+            <path d="M4 190 C60 186 76 120 112 14" pathLength="1" />
+          </svg>
+          <span>за год</span>
+        </div>
+        <div className="bar to">
+          <b className="num">
+            <span ref={num}>730+</span> <small>тысяч</small>
+          </b>
+          <i />
+          <span>Стало</span>
+        </div>
+      </div>
+      <p className="muted growth-note">Это только Instagram*. Рост в 48 раз за год, без рекламы и таргета.</p>
+      <div className="proof">
+        {proofs.map((p, i) => "image" in p && (
+          <figure key={p.image}>
+            <Shot src={p.image} alt={p.title} ratio={p.ratio} list={proofs} />
+            <figcaption>{i ? "После: 733 тыс." : "До: 15,1 тыс."}</figcaption>
+          </figure>
+        ))}
+      </div>
+    </div>
+  );
+}
 
 export function Cases() {
   const v = vorontsov;
@@ -154,42 +234,26 @@ export function Cases() {
   return (
     <section id="cases" className="block cases">
       <div className="rail">
-        <h2 className="sr">Кейсы</h2>
+        <h2 className="t1 rv">Кейсы</h2>
 
-        <article id={v.id} className="case case-v">
-          <div className="case-v-top">
-            <CaseHead c={v} />
-            <p className="growth rv" aria-label="С 15 000 до 730 000+ подписчиков за год">
-              <span>15 000</span>
-              <b>730 000+</b>
-              <small>подписчиков за год, только на Reels и без рекламы</small>
-              <i className="scale" aria-hidden>
-                <i />
-              </i>
-            </p>
-          </div>
-          <div className="case-v-body">
+        <article id={v.id} className="case">
+          <CaseHead c={v} />
+          <Story c={v} />
+          <div className="case-top">
+            <Growth />
             <div className="case-media">
               {vv.map((x) => (
                 <figure key={x.title}>
                   <Thumb video={x} list={vv} place="case_vorontsov" className="tall" />
-                  <figcaption>{x === v.review ? "Отзыв Игоря" : "Видеокейс"}</figcaption>
+                  <figcaption>{x === v.review ? "Видеоотзыв Игоря" : "Видеокейс"}</figcaption>
                 </figure>
               ))}
             </div>
-            <div>
-              <dl className="rows">
-                <Row title="Задача" items={v.task ? [v.task] : undefined} />
-                <Row title="Было" items={v.before} />
-                <Row title="Что сделал" items={v.done} />
-                <Row title="Результат" items={v.result} more={v.resultMore} />
-              </dl>
-              <div className="proof">
-                {proofs.map((p) => "image" in p && <Shot key={p.image} src={p.image} alt={p.title} ratio={p.ratio} list={proofs} />)}
-              </div>
-              <CaseCta c={v} />
-            </div>
           </div>
+          <Tiles c={v} />
+          <BeforeAfter c={v} />
+          <Done c={v} />
+          <h4 className="sub">Ролики Игоря</h4>
           <div className="strip">
             {v.videos!.map((x) => (
               <Thumb key={x.title} video={x} list={v.videos} place="case_vorontsov" />
@@ -198,67 +262,73 @@ export function Cases() {
         </article>
 
         <article id={g.id} className="case case-g">
-          <div className="case-g-photo rv">
-            <Img src="/images/people/gogunsky-case.webp" alt="Виталий Гогунский, артист" />
+          <div className="case-top flip">
+            <div className="case-photo rv">
+              <Img src="/images/people/gogunsky-case.webp" alt="Виталий Гогунский, артист" />
+              <CaseHead c={g} />
+            </div>
+            <div className="case-side">
+              <Tiles c={g} />
+              <div className="card reels rv">
+                <h4>{g.linksTitle}</h4>
+                <ul>
+                  {g.links.map((l) => (
+                    <li key={l.href}>
+                      <a href={l.href} target="_blank" rel="noopener noreferrer" data-cursor="Смотреть">
+                        <span className="round solid" aria-hidden>
+                          <Icon name="play" />
+                        </span>
+                        <span>
+                          <b>{l.label}</b>
+                          <small>Смотреть в Instagram*</small>
+                        </span>
+                        <Icon name="out" />
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </div>
           </div>
-          <div>
-            <CaseHead c={g} />
-            <ul className="metrics">
-              {g.metrics.map((m) => (
-                <li key={m.label}>
-                  <b>{m.value}</b>
-                  <span>{m.label}</span>
-                </li>
-              ))}
-            </ul>
-            <dl className="rows">
-              <Row title="Задача" items={[g.task!]} />
-              <Row title="Было" items={g.before} />
-              <Row title="Что сделал" items={g.done} more={g.doneMore} />
-              <Row title="Результат" items={g.result} />
-            </dl>
-            <CaseCta c={g}>
-              <span className="outs">
-                {g.links.map((l) => (
-                  <Out key={l.href} href={l.href}>
-                    {l.label}
-                  </Out>
-                ))}
-              </span>
-            </CaseCta>
-          </div>
+          <BeforeAfter c={g} />
+          <Done c={g} />
         </article>
 
         <article id={b.id} className="case case-b">
-          <div>
-            <CaseHead c={b} />
-            <p className="price rv">
-              <small>Консультация Павла стоила</small>
-              <span>{b.from}</span>
-              <small>а стала стоить</small>
-              <b>{b.to}</b>
-            </p>
-            <dl className="rows">
-              <Row title="Задача" items={b.task ? [b.task] : undefined} />
-              <Row title="Было" items={b.before} />
-              <Row title="Что сделал" items={b.done} />
-              <Row title="Результат" items={b.result} />
-            </dl>
-            <CaseCta c={b} />
+          <CaseHead c={b} />
+          <Story c={b} />
+          <div className="price rv" role="group" aria-label={`Стоимость консультации выросла с ${b.from} до ${b.to}`}>
+            <div className="card">
+              <small>Точка А: консультация стоила</small>
+              <b className="num">{b.from}</b>
+            </div>
+            <span className="ba-arrow" aria-hidden>
+              <Icon name="right" />
+            </span>
+            <div className="card now glow">
+              <small>Точка Б: консультация стоит</small>
+              <b className="num">{b.to}</b>
+            </div>
           </div>
+          <BeforeAfter c={b} />
+          <Done c={b} />
           <div className="case-b-media">
+            <figure className="proof-shot">
+              <Shot src="/images/cases/pavel-butuzov-instagram.webp" alt="Instagram Павла Бутузова: 148 тысяч подписчиков, подписан arsenmarkaryan" ratio="1200/984" />
+              <figcaption>После нашей работы на аккаунт подписался Арсен Маркарян</figcaption>
+            </figure>
             {bv.map((x) => (
               <figure key={x.title}>
                 <Thumb video={x} list={bv} place="case_butuzov" className="tall" />
-                <figcaption>{x === b.review ? "Отзыв Павла" : "Видеокейс"}</figcaption>
+                <figcaption>{x === b.review ? "Видеоотзыв Павла" : "Видеокейс"}</figcaption>
               </figure>
             ))}
-            <div>
-              {b.videos!.map((x) => (
-                <Thumb key={x.title} video={x} list={b.videos} place="case_butuzov" />
-              ))}
-            </div>
-            <Shot src="/images/cases/butuzov-profile.webp" alt="Instagram Павла Бутузова: 148 тысяч подписчиков" ratio="1200/530" />
+            {b.videos!.map((x) => (
+              <figure key={x.title}>
+                <Thumb video={x} list={b.videos} place="case_butuzov" className="tall" />
+                <figcaption>{x.title.split(", ")[1]}</figcaption>
+              </figure>
+            ))}
           </div>
         </article>
       </div>
@@ -276,14 +346,14 @@ export function Services() {
         <h2 className="t1 rv">Форматы сотрудничества</h2>
         <div className="service-main">
           <div>
-            <h3 className="t2">{main.title}</h3>
+            <h3 className="t1">{main.title}</h3>
             <p className="lead">{main.short}</p>
             <div className="case-cta">
-              <TgButton goal="tg_service" detail={main.goal} draft={main.draft} className="dark">
+              <TgButton goal="tg_service" detail={main.goal} draft={main.draft}>
                 {main.cta}
               </TgButton>
-              <a className="go" href={href(main.page!)}>
-                Как это устроено
+              <a className="btn line" href={href(main.page!)}>
+                Подробнее об услуге
               </a>
             </div>
           </div>
@@ -293,32 +363,34 @@ export function Services() {
             ))}
           </ul>
         </div>
-        {rest.map((s) => (
-          <details key={s.id} id={s.id} className="service" name="service">
-            <summary>
-              <h3 className="t3">{s.title}</h3>
-              <p>{s.short}</p>
-              <i className="plus" aria-hidden />
-            </summary>
-            <div className="service-body">
-              <ul className="ticks">
-                {s.items.map((i) => (
-                  <li key={i}>{i}</li>
-                ))}
-              </ul>
-              <div className="case-cta">
-                <TgButton goal="tg_service" detail={s.goal} draft={s.draft} className="dark">
-                  {s.cta}
-                </TgButton>
-                {s.page && (
-                  <a className="go" href={href(s.page)}>
-                    Подробнее об услуге
-                  </a>
-                )}
+        <div className="service-list">
+          {rest.map((s) => (
+            <details key={s.id} id={s.id} className="service" data-group="service">
+              <summary>
+                <h3 className="t3">{s.title}</h3>
+                <p>{s.short}</p>
+                <i className="plus" aria-hidden />
+              </summary>
+              <div className="service-body">
+                <ul className="ticks">
+                  {s.items.map((i) => (
+                    <li key={i}>{i}</li>
+                  ))}
+                </ul>
+                <div className="case-cta">
+                  <TgButton goal="tg_service" detail={s.goal} draft={s.draft}>
+                    {s.cta}
+                  </TgButton>
+                  {s.page && (
+                    <a className="btn line" href={href(s.page)}>
+                      Подробнее об услуге
+                    </a>
+                  )}
+                </div>
               </div>
-            </div>
-          </details>
-        ))}
+            </details>
+          ))}
+        </div>
         <p className="extra">{extraServices}</p>
       </div>
     </section>
@@ -327,17 +399,20 @@ export function Services() {
 
 /* ---------- Дополнительные результаты ---------- */
 
-function ProjectRow({ p, full = false }: { p: Project; full?: boolean }) {
+function ProjectCard({ p, full = false }: { p: Project; full?: boolean }) {
   return (
-    <article id={p.id} className="project">
-      <div className="project-num">
-        <b>{p.metric}</b>
-        <span>{p.caption}</span>
+    <article id={p.id} className={`project card glow ${p.videos ? "wide" : ""} ${p.shot?.ratio === "640/360" ? "flat" : ""}`}>
+      <div className="project-media">
+        {p.videos ? p.videos.map((v) => <Thumb key={v.title} video={v} list={p.videos} place={`project_${p.id}`} />) : p.shot && <Shot src={p.shot.src} alt={p.shot.alt} ratio={p.shot.ratio} />}
       </div>
       <div className="project-text">
-        <h3 className="t3">{p.name}</h3>
+        <p className="project-num">
+          <b className="num">{p.metric}</b>
+          <span>{p.caption}</span>
+        </p>
+        <h3 className="name">{p.name}</h3>
         <p className="muted">
-          {p.role}. <em>{p.kind}</em>
+          {p.role}. {p.kind}
         </p>
         <ul className="ticks">
           {p.points.map((x) => (
@@ -367,36 +442,32 @@ function ProjectRow({ p, full = false }: { p: Project; full?: boolean }) {
           </p>
         )}
       </div>
-      <div className={`project-media ${p.videos ? "many" : ""}`}>
-        {p.videos ? p.videos.map((v) => <Thumb key={v.title} video={v} list={p.videos} place={`project_${p.id}`} />) : p.shot && <Shot src={p.shot.src} alt={p.shot.alt} ratio={p.shot.ratio} />}
-      </div>
     </article>
   );
 }
 
 export function Projects({ all = false }: { all?: boolean }) {
-  const first = all ? projects : projects.slice(0, 4);
-  const rest = all ? [] : projects.slice(4);
+  const first = all ? projects : projects.slice(0, 6);
+  const rest = all ? [] : projects.slice(6);
   return (
     <section id="projects" className="block projects">
       <div className="rail">
         <h2 className="t1 rv">{all ? "Проекты" : "Ещё результаты"}</h2>
-        {first.map((p) => (
-          <ProjectRow key={p.id} p={p} full={all} />
-        ))}
+        <div className="project-grid">
+          {first.map((p) => (
+            <ProjectCard key={p.id} p={p} full={all} />
+          ))}
+        </div>
         {rest.length > 0 && (
           <details className="all-projects" onToggle={(e) => e.currentTarget.open && track("projects_expand", undefined, "p")}>
-            <summary className="btn line">
+            <summary className="btn ghost">
               <span className="when-closed">Показать все проекты</span>
               <span className="when-open">Свернуть</span>
             </summary>
-            <div>
+            <div className="project-grid">
               {rest.map((p) => (
-                <ProjectRow key={p.id} p={p} />
+                <ProjectCard key={p.id} p={p} />
               ))}
-              <a className="go" href={href("/about/")}>
-                Обо мне и всех проектах подробно
-              </a>
             </div>
           </details>
         )}
@@ -415,7 +486,7 @@ function useStrip(startAt = 0) {
     const el = ref.current!;
     const kids = () => [...el.children] as HTMLElement[];
     const mid = (k: HTMLElement) => k.offsetLeft + k.offsetWidth / 2;
-    if (startAt && innerWidth >= 1000) el.scrollLeft = mid(kids()[startAt]) - el.clientWidth / 2;
+    if (startAt) el.scrollLeft = mid(kids()[startAt]) - el.clientWidth / 2;
     let raf = 0;
     const paint = () => {
       raf = 0;
@@ -508,13 +579,13 @@ function useSeen(goal: string) {
 /* ---------- Примеры работ: монтажная лента ---------- */
 
 export function Works() {
-  const { ref, active, go } = useStrip(3);
+  const { ref, active, go } = useStrip(2);
   const seen = useSeen("works_view");
   return (
     <section id="works" className="block works" ref={seen}>
       <div className="rail strip-head">
         <h2 className="t1 rv">Примеры работ</h2>
-        <Arrows go={go} what="Работы" />
+        <p className="muted">Листайте ленту и нажимайте на любой ролик</p>
       </div>
       <div className="timeline">
         <div className="film" ref={ref} tabIndex={0} role="group" aria-label="Лента видеоработ">
@@ -524,6 +595,7 @@ export function Works() {
         </div>
         <i className="needle" aria-hidden />
       </div>
+      <Arrows go={go} what="Работы" />
     </section>
   );
 }
@@ -535,16 +607,14 @@ const reviewVideos = reviews.flatMap((r) => (r.type === "video" ? [r.video] : []
 
 function ReviewCard({ r }: { r: Review }) {
   return (
-    <figure className={`review ${r.type}`}>
+    <figure className={`review card glow ${r.type}`}>
       {r.type === "video" && <Thumb video={r.video} list={reviewVideos} place="reviews" />}
       {r.type === "shot" && <Shot src={r.src} alt={`Отзыв: ${r.name}, ${r.role}`} ratio={r.ratio} list={shots} />}
+      {r.quote && <blockquote>«{r.quote}»</blockquote>}
+      {r.type === "voice" && <VoicePlayer voice={r.voice} name={r.name} />}
       <figcaption>
-        {r.quote && <blockquote>«{r.quote}»</blockquote>}
-        {r.type === "voice" && <VoicePlayer voice={r.voice} name={r.name} />}
-        <p>
-          <b>{r.name}</b>
-          <span>{r.role}</span>
-        </p>
+        <b>{r.name}</b>
+        <span>{r.role}</span>
       </figcaption>
     </figure>
   );
@@ -557,21 +627,21 @@ export function Reviews() {
     <section id="reviews" className="block reviews" ref={seen}>
       <div className="rail strip-head">
         <h2 className="t1 rv">Что говорят клиенты</h2>
-        <Arrows go={go} what="Отзывы" />
+        <p className="muted">Нажмите на скриншот, чтобы прочитать целиком. Ещё 1800+ отзывов на Kwork</p>
       </div>
-      <div className="review-strip" ref={ref} tabIndex={0} role="group" aria-label="Лента отзывов">
+      <div className="review-strip" ref={ref} tabIndex={0} role="group" aria-label="Отзывы">
         {reviews.map((r, i) => (
           <ReviewCard key={i} r={r} />
         ))}
       </div>
-      <div className="rail reviews-note">
-        <p className="muted">Видео, голосовые и скриншоты переписок. Нажмите на скриншот, чтобы прочитать целиком. Ещё 1800+ отзывов оставили заказчики на Kwork.</p>
-        {settings.telegramReviewsUrl && (
+      <Arrows go={go} what="Отзывы" />
+      {settings.telegramReviewsUrl && (
+        <p className="rail more-reviews">
           <Out href={settings.telegramReviewsUrl} goal="reviews_telegram">
             Больше отзывов в Telegram
           </Out>
-        )}
-      </div>
+        </p>
+      )}
     </section>
   );
 }
@@ -581,18 +651,22 @@ export function Reviews() {
 export function Process() {
   return (
     <section className="block process">
-      <div className="rail process-grid">
-        <div>
-          <h2 className="t1 rv">{process.title}</h2>
-          <p className="lead">{process.lead}</p>
-        </div>
+      <div className="rail">
+        <h2 className="t1 rv">{process.title}</h2>
+        <p className="lead">{process.lead}</p>
         <ol>
           {process.steps.map((s) => (
-            <li key={s.title}>
-              <h3 className="t3">{s.title}</h3>
+            <li key={s.title} className="card glow">
+              <h3>{s.title}</h3>
               <p>{s.desc}</p>
             </li>
           ))}
+          <li className="step-cta">
+            <p>Первый шаг за вами</p>
+            <TgButton goal="tg_process" draft={drafts.project}>
+              Обсудить проект
+            </TgButton>
+          </li>
         </ol>
       </div>
     </section>
@@ -602,14 +676,14 @@ export function Process() {
 export function Faq({ items, title = "Вопросы и ответы" }: { items: QA[]; title?: string }) {
   return (
     <section id="faq" className="block faq">
-      <div className="rail faq-grid">
+      <div className="rail">
         <h2 className="t1 rv">{title}</h2>
-        <div>
-          {items.map((f, i) => (
-            <details key={f.q} open={i === 0}>
+        <div className="card faq-card">
+          {items.map((f) => (
+            <details key={f.q} data-group="faq">
               <summary>
                 <h3>{f.q}</h3>
-                <i className="plus" aria-hidden />
+                <Icon name="chevron" />
               </summary>
               <p>{f.a}</p>
             </details>

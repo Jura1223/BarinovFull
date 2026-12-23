@@ -13,13 +13,13 @@ export function Hero() {
   return (
     <section className="hero">
       <div className="rail hero-grid">
-        <div className="portrait" ref={box}>
+        <div className="portrait" ref={box} data-cursor="Двигайте линию">
           <picture>
-            <source type="image/avif" srcSet="/images/site/portrait-hero-640.avif 640w, /images/site/portrait-hero.avif 956w" sizes="(min-width: 1000px) 62vw, 118vw" />
+            <source type="image/avif" srcSet="/images/site/portrait-hero-640.avif 640w, /images/site/portrait-hero.avif 956w" sizes="(min-width: 1000px) 48vw, 118vw" />
             <img
               src="/images/site/portrait-hero.webp"
               srcSet="/images/site/portrait-hero-640.webp 640w, /images/site/portrait-hero.webp 956w"
-              sizes="(min-width: 1000px) 62vw, 118vw"
+              sizes="(min-width: 1000px) 48vw, 118vw"
               alt="Юрий Баринов, контент-продюсер и режиссёр монтажа"
               width={956}
               height={915}
@@ -43,13 +43,22 @@ export function Hero() {
               <circle className="comet" cx="475" cy="510" r="436" pathLength="100" strokeWidth="2.2" stroke="#ffd0a8" />
             </g>
           </svg>
-          <canvas aria-hidden />
-          <i className="playhead" aria-hidden />
+          {/* Тот же кадр «как с камеры»: серый и без света. Видно справа от линии */}
+          <img className="raw" src="/images/site/portrait-raw.webp" srcSet="/images/site/portrait-raw-640.webp 640w, /images/site/portrait-raw.webp 956w" sizes="(min-width: 1000px) 48vw, 118vw" alt="" width={956} height={915} fetchPriority="low" />
+          <span className="playhead" aria-hidden>
+            <i>После монтажа</i>
+            <i>Исходник</i>
+            <b>
+              <Icon name="left" />
+              <Icon name="right" />
+            </b>
+          </span>
         </div>
 
         <div className="hero-text">
           <p className="hero-who">
-            <b>{hero.name}</b>, {hero.role}
+            <b className="name">{hero.name}</b>
+            {hero.role}
           </p>
           <h1 className="t0">
             {hero.title.map((l) => (
@@ -68,7 +77,7 @@ export function Hero() {
           </div>
         </div>
 
-        <dl className="facts">
+        <dl className="facts glass">
           {hero.facts.map((f) => (
             <div key={f.label}>
               <dt>{f.label}</dt>

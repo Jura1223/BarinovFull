@@ -14,7 +14,7 @@ const STROKES = {
   left: "M15 4l-8 8 8 8",
   right: "M9 4l8 8-8 8",
   out: "M7 17L17 7M8 7h9v9",
-  down: "M12 5v14M6 13l6 6 6-6",
+  chevron: "M5 9l7 7 7-7",
   mail: "M3 6h18v12H3zM3 7l9 7 9-7",
 };
 export function Icon({ name, className = "" }: { name: keyof typeof STROKES | "play" | "pause" | "telegram" | "vk"; className?: string }) {
@@ -40,7 +40,7 @@ export function Img({ src, alt, className, style }: { src: string; alt: string; 
 /* ---------- Ссылки ---------- */
 
 /** Кнопка в Telegram с готовым черновиком. goal: откуда нажали, уходит в Метрику. */
-export function TgButton({ children, draft, goal, detail, kind = "solid", className = "" }: { children: ReactNode; draft?: string; goal: string; detail?: string; kind?: "solid" | "line" | "text"; className?: string }) {
+export function TgButton({ children, draft, goal, detail, kind = "solid", className = "" }: { children: ReactNode; draft?: string; goal: string; detail?: string; kind?: "solid" | "line" | "ghost" | "text"; className?: string }) {
   return (
     <a href={tg(draft)} target="_blank" rel="noopener noreferrer" className={`btn ${kind} ${className}`} onClick={() => track(goal, detail ? { place: detail } : undefined)}>
       {kind !== "text" && <Icon name="telegram" />}
@@ -76,7 +76,7 @@ export function Thumb({ video, list, place, className = "" }: { video: Video; li
     );
   const slides = (list ?? [video]).filter(playable);
   return (
-    <button type="button" className={`thumb ${className}`} data-cursor onClick={() => open(slides, slides.indexOf(video), place)} aria-label={`Смотреть: ${video.title}`}>
+    <button type="button" className={`thumb ${className}`} data-cursor="Смотреть" onClick={() => open(slides, slides.indexOf(video), place)} aria-label={`Смотреть: ${video.title}`}>
       <Img src={video.poster} alt={video.title} />
       <span className="play" aria-hidden>
         <Icon name="play" />
@@ -90,7 +90,7 @@ export function Shot({ src, alt, ratio, list, className = "" }: { src: string; a
   const slides = list ?? [{ image: src, title: alt, ratio }];
   const i = Math.max(0, slides.findIndex((s) => "image" in s && s.image === src));
   return (
-    <button type="button" className={`shot ${className}`} onClick={() => open(slides, i, "shot")} aria-label={`Увеличить: ${alt}`}>
+    <button type="button" className={`shot ${className}`} data-cursor="Увеличить" onClick={() => open(slides, i, "shot")} aria-label={`Увеличить: ${alt}`}>
       <Img src={src} alt={alt} />
     </button>
   );
@@ -128,7 +128,7 @@ export function VoicePlayer({ voice, name }: { voice: Voice; name: string }) {
   };
 
   return (
-    <div className="voice">
+    <div className="player">
       <audio ref={audio} src={voice.file} preload="none" onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)} onEnded={() => setTime(0)} onTimeUpdate={(e) => setTime(e.currentTarget.currentTime)} />
       <button type="button" className="round solid" onClick={toggle} aria-label={`${playing ? "Пауза" : "Слушать"}: голосовой отзыв, ${name}`}>
         <Icon name={playing ? "pause" : "play"} />

@@ -1,13 +1,13 @@
 import { useEffect } from "react";
 
 /**
- * Появление блоков при прокрутке (.rv) и «цветокоррекция» фото (.grade).
+ * Появление блоков при прокрутке (.rv).
  * Скрытое состояние включается только классом html.fx, который ставит короткий скрипт в index.html.
  * Нет скриптов или включено «уменьшить движение»: всё видно сразу.
  */
 export function useReveal() {
   useEffect(() => {
-    const els = document.querySelectorAll(".rv, .grade");
+    const els = document.querySelectorAll(".rv");
     if (!document.documentElement.classList.contains("fx")) return;
     const io = new IntersectionObserver(
       (es) =>

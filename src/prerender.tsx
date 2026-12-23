@@ -25,7 +25,7 @@ export function renderHead(p: PageMeta) {
     settings.yandexVerification && `<meta name="yandex-verification" content="${esc(settings.yandexVerification)}" />`,
     settings.googleVerification && `<meta name="google-site-verification" content="${esc(settings.googleVerification)}" />`,
     `<meta property="og:type" content="website" />`,
-    `<meta property="og:site_name" content="Юрий Баринов — контент-продюсер" />`,
+    `<meta property="og:site_name" content="Юрий Баринов, контент-продюсер" />`,
     `<meta property="og:locale" content="ru_RU" />`,
     !missing && `<meta property="og:url" content="${url}" />`,
     `<meta property="og:title" content="${esc(p.title)}" />`,
@@ -33,7 +33,7 @@ export function renderHead(p: PageMeta) {
     `<meta property="og:image" content="${image}" />`,
     `<meta property="og:image:width" content="1200" />`,
     `<meta property="og:image:height" content="630" />`,
-    `<meta property="og:image:alt" content="Юрий Баринов — контент-продюсер" />`,
+    `<meta property="og:image:alt" content="Юрий Баринов, контент-продюсер" />`,
     `<meta name="twitter:card" content="summary_large_image" />`,
     !missing && `<script type="application/ld+json">${JSON.stringify(structuredData(p)).replace(/</g, "\\u003c")}</script>`,
   ];
@@ -63,7 +63,7 @@ function structuredData(p: PageMeta) {
     sameAs: [contacts.telegram, contacts.vk, contacts.kwork, contacts.channel],
     knowsAbout: ["контент-продюсирование", "Reels", "YouTube Shorts", "монтаж видео", "личный бренд", "контент-стратегия", "сценарии для коротких видео"],
   };
-  const website = { "@type": "WebSite", "@id": id.site, url: home, name: "Юрий Баринов — контент-продюсер", inLanguage: "ru", publisher: { "@id": id.person } };
+  const website = { "@type": "WebSite", "@id": id.site, url: home, name: "Юрий Баринов, контент-продюсер", inLanguage: "ru", publisher: { "@id": id.person } };
   const crumbs = {
     "@type": "BreadcrumbList",
     itemListElement: [
@@ -78,7 +78,7 @@ function structuredData(p: PageMeta) {
     const service = {
       "@type": "ProfessionalService",
       "@id": id.service,
-      name: "Юрий Баринов — контент-продюсирование",
+      name: "Юрий Баринов, контент-продюсирование",
       url: home,
       image: `${SITE_URL}/og-image.jpg`,
       provider: { "@id": id.person },
