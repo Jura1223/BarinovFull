@@ -3,6 +3,7 @@ import {
   alsoWorked,
   brands,
   butuzov,
+  chernyak,
   clients,
   drafts,
   extraServices,
@@ -14,9 +15,11 @@ import {
   vorontsov,
   works,
   type MainCase,
+  type Person,
   type Project,
   type QA,
   type Review,
+  type Video,
 } from "@/content/site";
 import { settings } from "@/content/settings";
 import { track } from "@/lib/analytics";
@@ -26,86 +29,139 @@ import { Icon, Img, Out, Shot, TgButton, Thumb, VoicePlayer } from "./ui";
 
 /* ---------- С кем я работал ---------- */
 
+/** Фото, имя и настоящий скриншот профиля. Скриншот лежит в карточке целиком, ничего не перекрывает. */
+function PersonCard({ p }: { p: Person }) {
+  const out = p.href?.startsWith("http");
+  const body = (
+    <>
+      {p.photo ? (
+        <span className="person-photo">
+          <Img src={p.photo} alt={`${p.name}, ${p.role}`} style={{ objectPosition: p.pos } as CSSProperties} />
+        </span>
+      ) : (
+        <span className="person-type" aria-hidden>
+          {p.name.split(" ").map((w) => (
+            <span key={w}>{w}</span>
+          ))}
+        </span>
+      )}
+      <span className="person-text">
+        <b className="name">{p.name}</b>
+        <span>{p.role}</span>
+        {p.subs && <strong className="subs">{p.subs}</strong>}
+        {p.did && <em>{p.did}</em>}
+      </span>
+      {p.profile && <Img src={p.profile.src} alt={p.profile.alt} className="profile" />}
+    </>
+  );
+  return p.href ? (
+    <a className="person" href={p.href} data-cursor={out ? "Открыть профиль" : "К проекту"} {...(out ? { target: "_blank", rel: "noopener noreferrer" } : {})}>
+      {body}
+    </a>
+  ) : (
+    <div className="person">{body}</div>
+  );
+}
+
 export function Clients() {
   return (
     <section id="clients" className="block clients">
       <div className="rail">
         <h2 className="t1 rv">С кем я работал</h2>
         <ul className="cast">
-          {clients.map((c) => {
-            const out = c.href?.startsWith("http");
-            const body = (
-              <>
-                <Img src={c.photo} alt={`${c.name}, ${c.role}`} style={{ objectPosition: c.pos } as CSSProperties} />
-                <span className="cast-text">
-                  <b className="name">{c.name}</b>
-                  <span>{c.role}</span>
-                  {c.subs && <strong>{c.subs}</strong>}
-                  <em>{c.did}</em>
-                </span>
-              </>
-            );
-            return (
-              <li key={c.name} className={`rv ${c.big ? "big" : ""}`}>
-                {c.href ? (
-                  <a className="glow" href={c.href} data-cursor={out ? "Открыть профиль" : "К проекту"} {...(out ? { target: "_blank", rel: "noopener noreferrer" } : {})}>
-                    {body}
-                  </a>
-                ) : (
-                  <div className="glow">{body}</div>
-                )}
-              </li>
-            );
-          })}
+          {clients.map((c) => (
+            <li key={c.name} className="rv">
+              <PersonCard p={c} />
+            </li>
+          ))}
         </ul>
         <Brands />
       </div>
+      <People />
     </section>
+  );
+}
+
+/** Лента людей во всю ширину. Едет вместе с прокруткой страницы, её можно листать пальцем, мышкой и стрелками. */
+export function People() {
+  const { ref, go } = useStrip();
+  const track = useRef<HTMLUListElement>(null);
+  useEffect(() => {
+    if (!document.documentElement.classList.contains("fx")) return;
+    const box = ref.current!;
+    let raf = 0;
+    const paint = () => {
+      raf = 0;
+      const b = box.getBoundingClientRect();
+      if (b.bottom < -200 || b.top > innerHeight + 200) return;
+      const k = Math.min(1, Math.max(0, (innerHeight - b.top) / (innerHeight + b.height)));
+      track.current!.style.transform = `translate3d(${((0.5 - k) * Math.min(260, innerWidth * 0.3)).toFixed(1)}px,0,0)`;
+    };
+    const on = () => (raf ||= requestAnimationFrame(paint));
+    paint();
+    addEventListener("scroll", on, { passive: true });
+    return () => {
+      removeEventListener("scroll", on);
+      cancelAnimationFrame(raf);
+    };
+  }, [ref]);
+  return (
+    <div className="people">
+      <h3 className="t2 rv">{alsoWorked.title}</h3>
+      <div className="people-strip" ref={ref} tabIndex={0} role="group" aria-label="Люди, с которыми работал">
+        <ul ref={track}>
+          {alsoWorked.people.map((p) => (
+            <li key={p.name}>
+              <PersonCard p={p} />
+            </li>
+          ))}
+        </ul>
+      </div>
+      <Arrows go={go} what="Люди" />
+    </div>
   );
 }
 
 export function Brands() {
   return (
     <div className="brands">
-      <h3 className="t3 rv">{brands.title}</h3>
+      <h3 className="t2 rv">{brands.title}</h3>
       <ul className="logos rv">
         {brands.items.map((b) => (
-          <li key={b.name} className="glow">
+          <li key={b.name}>
             {b.logo && <img src={b.logo} alt={b.full ? b.name : ""} loading="lazy" decoding="async" className={b.full ? "full" : ""} />}
             {!b.full && <span className={b.wordmark ? "wordmark" : ""}>{b.name}</span>}
           </li>
         ))}
       </ul>
       <p className="muted brands-note">{brands.note}</p>
-      <h3 className="t3 rv">{alsoWorked.title}</h3>
-      <ul className="chips rv">
-        {alsoWorked.names.map((n) => (
-          <li key={n}>{n}</li>
-        ))}
-      </ul>
     </div>
   );
 }
 
 /* ---------- Главные кейсы ---------- */
 
+/** Лицо, имя и короткий рассказ. На телефоне фото справа от имени. */
 function CaseHead({ c }: { c: MainCase }) {
   return (
-    <header className="case-head">
-      <p className="pill">{c.kind}</p>
-      <h3 className="name">{c.name}</h3>
-      <p className="muted">{c.role}</p>
+    <header className={`case-head ${c.photo ? "" : "no-photo"}`}>
+      <div className="case-name">
+        <h3 className="name">{c.name}</h3>
+        <p className="muted">{c.role}</p>
+      </div>
+      {c.photo && (
+        <div className="case-face">
+          <Img src={c.photo} alt={`${c.name}, ${c.role}`} />
+        </div>
+      )}
+      {c.story && (
+        <div className="story">
+          {c.story.map((t) => (
+            <p key={t}>{t}</p>
+          ))}
+        </div>
+      )}
     </header>
-  );
-}
-
-function Story({ c }: { c: MainCase }) {
-  return (
-    <div className="story rv">
-      {c.story!.map((t) => (
-        <p key={t}>{t}</p>
-      ))}
-    </div>
   );
 }
 
@@ -113,7 +169,7 @@ function Tiles({ c }: { c: MainCase }) {
   return (
     <ul className="tiles rv">
       {c.tiles!.map((t) => (
-        <li key={t.label} className="card glow">
+        <li key={t.label} className="card">
           <b className="num">{t.value}</b>
           <span>{t.label}</span>
         </li>
@@ -133,7 +189,7 @@ function BeforeAfter({ c }: { c: MainCase }) {
       <span className="ba-arrow" aria-hidden>
         <Icon name="right" />
       </span>
-      <div className="card now glow">
+      <div className="card now">
         <h4>Стало</h4>
         <ul>{c.result!.map((i) => <li key={i}>{i}</li>)}</ul>
       </div>
@@ -152,7 +208,7 @@ function Done({ c }: { c: MainCase }) {
 
 const proofs: Slide[] = [
   { image: "/images/cases/vorontsov-before.webp", title: "Профиль Игоря Воронцова до работы: 15,1 тысячи подписчиков", ratio: "818/390" },
-  { image: "/images/cases/vorontsov-after.webp", title: "Профиль Игоря Воронцова после: 733 тысячи подписчиков", ratio: "812/594" },
+  { image: "/images/cases/vorontsov-now.webp", title: "Профиль Игоря Воронцова сейчас: 742 тысячи подписчиков, подписаны horsewhitehorse и vladtopalovofficial", ratio: "1056/976" },
 ];
 
 /** Рост подписчиков: два столбца в одном масштабе. Число справа досчитывает, пока столбец растёт. */
@@ -217,10 +273,23 @@ function Growth() {
         {proofs.map((p, i) => "image" in p && (
           <figure key={p.image}>
             <Shot src={p.image} alt={p.title} ratio={p.ratio} list={proofs} />
-            <figcaption>{i ? "После: 733 тыс." : "До: 15,1 тыс."}</figcaption>
+            <figcaption>{i ? "Сейчас: 742 тыс." : "До: 15,1 тыс."}</figcaption>
           </figure>
         ))}
       </div>
+    </div>
+  );
+}
+
+function Strip({ videos, place }: { videos: Video[]; place: string }) {
+  return (
+    <div className="strip">
+      {videos.map((x) => (
+        <figure key={x.title}>
+          <Thumb video={x} list={videos} place={place} />
+          <figcaption>{x.title.split(", ")[1]}</figcaption>
+        </figure>
+      ))}
     </div>
   );
 }
@@ -229,6 +298,7 @@ export function Cases() {
   const v = vorontsov;
   const g = gogunsky;
   const b = butuzov;
+  const d = chernyak;
   const vv = [v.review!, ...(v.caseVideo ? [v.caseVideo] : [])];
   const bv = [b.review!, ...(b.caseVideo ? [b.caseVideo] : [])];
   return (
@@ -238,7 +308,6 @@ export function Cases() {
 
         <article id={v.id} className="case">
           <CaseHead c={v} />
-          <Story c={v} />
           <div className="case-top">
             <Growth />
             <div className="case-media">
@@ -254,49 +323,28 @@ export function Cases() {
           <BeforeAfter c={v} />
           <Done c={v} />
           <h4 className="sub">Ролики Игоря</h4>
-          <div className="strip">
-            {v.videos!.map((x) => (
-              <Thumb key={x.title} video={x} list={v.videos} place="case_vorontsov" />
-            ))}
-          </div>
+          <Strip videos={v.videos!} place="case_vorontsov" />
         </article>
 
-        <article id={g.id} className="case case-g">
-          <div className="case-top flip">
-            <div className="case-photo rv">
-              <Img src="/images/people/gogunsky-case.webp" alt="Виталий Гогунский, артист" />
-              <CaseHead c={g} />
-            </div>
-            <div className="case-side">
-              <Tiles c={g} />
-              <div className="card reels rv">
-                <h4>{g.linksTitle}</h4>
-                <ul>
-                  {g.links.map((l) => (
-                    <li key={l.href}>
-                      <a href={l.href} target="_blank" rel="noopener noreferrer" data-cursor="Смотреть">
-                        <span className="round solid" aria-hidden>
-                          <Icon name="play" />
-                        </span>
-                        <span>
-                          <b>{l.label}</b>
-                          <small>Смотреть в Instagram*</small>
-                        </span>
-                        <Icon name="out" />
-                      </a>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            </div>
+        <article id={g.id} className="case">
+          <CaseHead c={g} />
+          <Tiles c={g} />
+          <div className="examples">
+            <h4 className="sub">{g.linksTitle}</h4>
+            <p className="outs">
+              {g.links.map((l) => (
+                <Out key={l.href} href={l.href}>
+                  {l.label}
+                </Out>
+              ))}
+            </p>
           </div>
           <BeforeAfter c={g} />
           <Done c={g} />
         </article>
 
-        <article id={b.id} className="case case-b">
+        <article id={b.id} className="case">
           <CaseHead c={b} />
-          <Story c={b} />
           <div className="price rv" role="group" aria-label={`Стоимость консультации выросла с ${b.from} до ${b.to}`}>
             <div className="card">
               <small>Точка А: консультация стоила</small>
@@ -305,7 +353,7 @@ export function Cases() {
             <span className="ba-arrow" aria-hidden>
               <Icon name="right" />
             </span>
-            <div className="card now glow">
+            <div className="card now">
               <small>Точка Б: консультация стоит</small>
               <b className="num">{b.to}</b>
             </div>
@@ -329,6 +377,22 @@ export function Cases() {
                 <figcaption>{x.title.split(", ")[1]}</figcaption>
               </figure>
             ))}
+          </div>
+        </article>
+
+        <article id={d.id} className="case">
+          <CaseHead c={d} />
+          <Strip videos={d.videos!} place="case_chernyak" />
+          <div className="case-pair">
+            <Tiles c={d} />
+            <Img src={d.profile.src} alt={d.profile.alt} className="profile" />
+          </div>
+          <div className="case-pair">
+            <Done c={d} />
+            <div className="card said">
+              <blockquote>«{d.quote}»</blockquote>
+              <VoicePlayer voice={d.voice} name={d.name} />
+            </div>
           </div>
         </article>
       </div>
@@ -401,7 +465,7 @@ export function Services() {
 
 function ProjectCard({ p, full = false }: { p: Project; full?: boolean }) {
   return (
-    <article id={p.id} className={`project card glow ${p.videos ? "wide" : ""} ${p.shot?.ratio === "640/360" ? "flat" : ""}`}>
+    <article id={p.id} className={`project card ${p.videos ? "wide" : ""} ${p.shot?.ratio === "640/360" ? "flat" : ""}`}>
       <div className="project-media">
         {p.videos ? p.videos.map((v) => <Thumb key={v.title} video={v} list={p.videos} place={`project_${p.id}`} />) : p.shot && <Shot src={p.shot.src} alt={p.shot.alt} ratio={p.shot.ratio} />}
       </div>
@@ -421,11 +485,7 @@ function ProjectCard({ p, full = false }: { p: Project; full?: boolean }) {
         </ul>
         {p.quote && <blockquote>«{p.quote}»</blockquote>}
         {p.voice && <VoicePlayer voice={p.voice} name={p.name} />}
-        {p.stat && (
-          <p className="stat">
-            <Img src={p.stat.src} alt={p.stat.alt} />
-          </p>
-        )}
+        {p.stat && <Img src={p.stat.src} alt={p.stat.alt} className="profile" />}
         {full && p.extra && (
           <figure className="project-extra">
             <Img src={p.extra.src} alt={p.extra.alt} />
@@ -484,7 +544,7 @@ function useStrip(startAt = 0) {
 
   useEffect(() => {
     const el = ref.current!;
-    const kids = () => [...el.children] as HTMLElement[];
+    const kids = () => [...(el.querySelector(":scope > ul") ?? el).children] as HTMLElement[];
     const mid = (k: HTMLElement) => k.offsetLeft + k.offsetWidth / 2;
     if (startAt) el.scrollLeft = mid(kids()[startAt]) - el.clientWidth / 2;
     let raf = 0;
@@ -509,7 +569,9 @@ function useStrip(startAt = 0) {
       left = el.scrollLeft;
       moved = 0;
       addEventListener("pointermove", move);
-      addEventListener("pointerup", up, { once: true });
+      addEventListener("pointerup", up);
+      addEventListener("pointercancel", up);
+      addEventListener("blur", up);
     };
     const move = (e: PointerEvent) => {
       moved = Math.abs(e.clientX - from);
@@ -518,8 +580,12 @@ function useStrip(startAt = 0) {
     };
     const up = () => {
       removeEventListener("pointermove", move);
+      removeEventListener("pointerup", up);
+      removeEventListener("pointercancel", up);
+      removeEventListener("blur", up);
       el.classList.remove("drag");
     };
+    const noDrag = (e: DragEvent) => e.preventDefault();
     const click = (e: MouseEvent) => {
       if (moved > 5) {
         e.preventDefault();
@@ -529,18 +595,21 @@ function useStrip(startAt = 0) {
     };
     el.addEventListener("pointerdown", down);
     el.addEventListener("click", click, true);
+    el.addEventListener("dragstart", noDrag);
     return () => {
       cancelAnimationFrame(raf);
       el.removeEventListener("scroll", on);
       el.removeEventListener("pointerdown", down);
       el.removeEventListener("click", click, true);
-      removeEventListener("pointermove", move);
+      el.removeEventListener("dragstart", noDrag);
+      up();
     };
   }, [startAt]);
 
   const go = (d: number) => {
     const el = ref.current!;
-    const k = el.children[Math.min(el.children.length - 1, Math.max(0, active + d))] as HTMLElement;
+    const all = (el.querySelector(":scope > ul") ?? el).children;
+    const k = all[Math.min(all.length - 1, Math.max(0, active + d))] as HTMLElement;
     el.scrollTo({ left: k.offsetLeft + k.offsetWidth / 2 - el.clientWidth / 2, behavior: "smooth" });
   };
   return { ref, active, go };
@@ -590,7 +659,7 @@ export function Works() {
       <div className="timeline">
         <div className="film" ref={ref} tabIndex={0} role="group" aria-label="Лента видеоработ">
           {works.map((v, i) => (
-            <Thumb key={v.title} video={v} list={works} place="works" className={`${i === active ? "active" : ""} ${v.ratio === "16/9" ? "wide" : ""}`} />
+            <Thumb key={v.title} video={v} list={works} place="works" hint={i === 2 ? "Нажмите, чтобы посмотреть" : undefined} className={`${i === active ? "active" : ""} ${v.ratio === "16/9" ? "wide" : ""}`} />
           ))}
         </div>
         <i className="needle" aria-hidden />
@@ -607,7 +676,7 @@ const reviewVideos = reviews.flatMap((r) => (r.type === "video" ? [r.video] : []
 
 function ReviewCard({ r }: { r: Review }) {
   return (
-    <figure className={`review card glow ${r.type}`}>
+    <figure className={`review card ${r.type}`}>
       {r.type === "video" && <Thumb video={r.video} list={reviewVideos} place="reviews" />}
       {r.type === "shot" && <Shot src={r.src} alt={`Отзыв: ${r.name}, ${r.role}`} ratio={r.ratio} list={shots} />}
       {r.quote && <blockquote>«{r.quote}»</blockquote>}
@@ -656,7 +725,7 @@ export function Process() {
         <p className="lead">{process.lead}</p>
         <ol>
           {process.steps.map((s) => (
-            <li key={s.title} className="card glow">
+            <li key={s.title} className="card">
               <h3>{s.title}</h3>
               <p>{s.desc}</p>
             </li>

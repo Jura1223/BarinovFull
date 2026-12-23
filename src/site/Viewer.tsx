@@ -18,6 +18,8 @@ export const playable = (v: Video) => Boolean(v.file || v.vk || v.yt);
 
 export function ViewerProvider({ children }: { children: ReactNode }) {
   const [open, setOpen] = useState<Open | null>(null);
+  // history.back срабатывает не сразу. Второй вызов подряд увёл бы человека с сайта, поэтому закрываем один раз
+  const closing = useRef(false);
 
   const show = useCallback((slides: Slide[], index: number, place: string) => {
     // Запись в истории: кнопка «Назад» на телефоне закрывает просмотр, а не сайт
@@ -29,6 +31,7 @@ export function ViewerProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     const onPop = () => {
+      closing.current = false;
       setOpen(null);
       requestAnimationFrame(() => (history.scrollRestoration = "auto"));
     };
@@ -37,8 +40,10 @@ export function ViewerProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const close = useCallback(() => {
-    if (history.state?.viewer) history.back();
-    else setOpen(null);
+    if (closing.current) return;
+    if (!history.state?.viewer) return setOpen(null);
+    closing.current = true;
+    history.back();
   }, []);
 
   return (
@@ -62,9 +67,26 @@ function Viewer({ slides, index, place, onClose, onIndex }: Open & { onClose: ()
   useEffect(() => {
     const root = document.getElementById("root")!;
     const back = document.activeElement as HTMLElement | null;
+    // Фокус возвращаем тем, кто открыл с клавиатуры. После клика мышью он мешал бы: пробел снова открывал ролик вместо прокрутки
+    const byKey = Boolean(back?.matches(":focus-visible"));
+    // Мышь: страницу не блокируем. Крутанул колесо, и просмотр закрылся, а страница поехала дальше.
+    // Над плеером VK колесо видит только сам плеер, но прокрутка страницы под ним всё равно происходит, её и ловим.
+    const mouse = matchMedia("(hover: hover) and (pointer: fine)").matches;
     const scroll = document.documentElement.style.overflow;
+    // Страница могла ещё доезжать, когда ролик открыли: ждём, пока остановится, и считаем уже от этой точки
+    let base = scrollY;
+    let last = performance.now();
+    let calm = false;
+    const onScroll = () => {
+      const now = performance.now();
+      calm ||= now - last > 180;
+      last = now;
+      if (!calm) base = scrollY;
+      else if (Math.abs(scrollY - base) > 24) onClose();
+    };
     root.inert = true;
-    document.documentElement.style.overflow = "hidden";
+    if (mouse) addEventListener("scroll", onScroll, { passive: true });
+    else document.documentElement.style.overflow = "hidden";
     closeRef.current?.focus({ preventScroll: true });
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") onClose();
@@ -75,8 +97,9 @@ function Viewer({ slides, index, place, onClose, onIndex }: Open & { onClose: ()
     return () => {
       root.inert = false;
       document.documentElement.style.overflow = scroll;
+      removeEventListener("scroll", onScroll);
       removeEventListener("keydown", onKey);
-      back?.focus({ preventScroll: true });
+      if (byKey || !mouse) back?.focus({ preventScroll: true });
     };
   }, [onClose]);
 

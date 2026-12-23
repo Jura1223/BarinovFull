@@ -66,7 +66,7 @@ export const contactLinks = [
 
 /* ---------- Превью видео и скриншоты ---------- */
 
-export function Thumb({ video, list, place, className = "" }: { video: Video; list?: Video[]; place: string; className?: string }) {
+export function Thumb({ video, list, place, hint, className = "" }: { video: Video; list?: Video[]; place: string; hint?: string; className?: string }) {
   const open = useViewer();
   if (!playable(video))
     return (
@@ -78,6 +78,7 @@ export function Thumb({ video, list, place, className = "" }: { video: Video; li
   return (
     <button type="button" className={`thumb ${className}`} data-cursor="Смотреть" onClick={() => open(slides, slides.indexOf(video), place)} aria-label={`Смотреть: ${video.title}`}>
       <Img src={video.poster} alt={video.title} />
+      {hint && <span className="hint">{hint}</span>}
       <span className="play" aria-hidden>
         <Icon name="play" />
       </span>

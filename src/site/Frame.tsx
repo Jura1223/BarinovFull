@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { contacts, drafts, finalCta, agentNote, metaNote } from "@/content/site";
+import { contacts, drafts, finalCta, agentNote, metaNote, photoNote } from "@/content/site";
 import { settings } from "@/content/settings";
 import { track } from "@/lib/analytics";
 import { useReveal } from "@/lib/fx";
@@ -21,7 +21,6 @@ export function Frame({ slug, children, contactDraft }: { slug: string; children
   useReveal();
   useHashInDetails();
   useSmoothDetails();
-  useGlow();
   return (
     <ViewerProvider>
       <a className="skip" href="#main">
@@ -194,6 +193,11 @@ function Footer({ slug }: { slug: string }) {
           {metaNote}
           <br />
           {agentNote}
+          <br />
+          {photoNote.text}{" "}
+          <a href={photoNote.href} target="_blank" rel="noopener noreferrer">
+            {photoNote.license}
+          </a>
         </p>
         {settings.metrikaId && <p className="fine">Сайт использует Яндекс Метрику и файлы cookie, чтобы считать посещения.</p>}
       </div>
@@ -327,21 +331,5 @@ function useSmoothDetails() {
     };
     document.addEventListener("click", click);
     return () => document.removeEventListener("click", click);
-  }, []);
-}
-
-/** Мягкий свет под курсором на карточках .glow */
-function useGlow() {
-  useEffect(() => {
-    if (!matchMedia("(hover: hover) and (pointer: fine)").matches) return;
-    const move = (e: PointerEvent) => {
-      const c = (e.target as Element).closest?.<HTMLElement>(".glow");
-      if (!c) return;
-      const r = c.getBoundingClientRect();
-      c.style.setProperty("--mx", `${e.clientX - r.left}px`);
-      c.style.setProperty("--my", `${e.clientY - r.top}px`);
-    };
-    addEventListener("pointermove", move, { passive: true });
-    return () => removeEventListener("pointermove", move);
   }, []);
 }

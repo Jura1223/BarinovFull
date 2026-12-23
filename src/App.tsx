@@ -1,10 +1,10 @@
 import { faq } from "@/content/site";
-import { about, servicePages, type ServicePage } from "@/content/pages";
+import { about, daryaCase, servicePages, type ServicePage } from "@/content/pages";
 import { hero } from "@/content/site";
 import { href } from "@/lib/paths";
 import { BackHome, Frame } from "@/site/Frame";
 import { Hero } from "@/site/Hero";
-import { Brands, Cases, Clients, Faq, Process, Projects, Reviews, Services, Works } from "@/site/sections";
+import { Brands, Cases, Clients, Faq, People, Process, Projects, Reviews, Services, Works } from "@/site/sections";
 import { Icon, TgButton } from "@/site/ui";
 
 /** Каждая страница собирается в отдельный HTML-файл (scripts/prerender.mjs), адрес определяет, что показать. */
@@ -90,7 +90,7 @@ function ServiceView({ page: p }: { page: ServicePage }) {
           <ul className="case-links">
             {p.cases.items.map((c) => (
               <li key={c.id}>
-                <a className="card glow" href={href(`/#${c.id}`)}>
+                <a className="card" href={href(`/#${c.id}`)}>
                   <h3 className="name">{c.name}</h3>
                   <p className="muted">{c.what}</p>
                   <b>{c.result}</b>
@@ -109,7 +109,7 @@ function ServiceView({ page: p }: { page: ServicePage }) {
           <h2 className="t2">Другие форматы</h2>
           <div className="next-links">
             {p.next.map((n) => (
-              <a key={n.slug} className="card glow" href={href(`/${n.slug}/`)}>
+              <a key={n.slug} className="card" href={href(`/${n.slug}/`)}>
                 <span className="t3">{n.label}</span>
                 <Icon name="right" />
               </a>
@@ -142,7 +142,7 @@ function About() {
             ))}
           </div>
           <div>
-            <dl className="facts static glass">
+            <dl className="facts static">
               {hero.facts.map((f) => (
                 <div key={f.label}>
                   <dt>{f.label}</dt>
@@ -159,9 +159,9 @@ function About() {
         <div className="rail">
           <h2 className="t1 rv">Главные кейсы</h2>
           <ul className="case-links">
-            {servicePages[0].cases.items.map((c) => (
+            {[...servicePages[0].cases.items, daryaCase].map((c) => (
               <li key={c.id}>
-                <a className="card glow" href={href(`/#${c.id}`)}>
+                <a className="card" href={href(`/#${c.id}`)}>
                   <h3 className="name">{c.name}</h3>
                   <p className="muted">{c.what}</p>
                   <b>{c.result}</b>
@@ -178,6 +178,7 @@ function About() {
         <div className="rail">
           <Brands />
         </div>
+        <People />
       </section>
 
       <section className="block services">

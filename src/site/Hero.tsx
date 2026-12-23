@@ -1,19 +1,11 @@
-import { useEffect, useRef } from "react";
 import { drafts, hero } from "@/content/site";
-import { startPlayhead } from "@/lib/playhead";
-import { Icon, TgButton } from "./ui";
+import { Icon, Img, TgButton } from "./ui";
 
 export function Hero() {
-  const box = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    if (!document.documentElement.classList.contains("fx")) return;
-    return startPlayhead(box.current!);
-  }, []);
-
   return (
     <section className="hero">
       <div className="rail hero-grid">
-        <div className="portrait" ref={box} data-cursor="Двигайте линию">
+        <div className="portrait">
           <picture>
             <source type="image/avif" srcSet="/images/site/portrait-hero-640.avif 640w, /images/site/portrait-hero.avif 956w" sizes="(min-width: 1000px) 48vw, 118vw" />
             <img
@@ -43,16 +35,6 @@ export function Hero() {
               <circle className="comet" cx="475" cy="510" r="436" pathLength="100" strokeWidth="2.2" stroke="#ffd0a8" />
             </g>
           </svg>
-          {/* Тот же кадр «как с камеры»: серый и без света. Видно справа от линии */}
-          <img className="raw" src="/images/site/portrait-raw.webp" srcSet="/images/site/portrait-raw-640.webp 640w, /images/site/portrait-raw.webp 956w" sizes="(min-width: 1000px) 48vw, 118vw" alt="" width={956} height={915} fetchPriority="low" />
-          <span className="playhead" aria-hidden>
-            <i>После монтажа</i>
-            <i>Исходник</i>
-            <b>
-              <Icon name="left" />
-              <Icon name="right" />
-            </b>
-          </span>
         </div>
 
         <div className="hero-text">
@@ -77,7 +59,16 @@ export function Hero() {
           </div>
         </div>
 
-        <dl className="facts glass">
+        <a className="hero-proof" href={hero.proof.href} data-cursor="Открыть кейс">
+          {[hero.proof.before, hero.proof.after].map((x) => (
+            <span key={x.src}>
+              <small>{x.label}</small>
+              <Img src={x.src} alt={x.alt} />
+            </span>
+          ))}
+        </a>
+
+        <dl className="facts">
           {hero.facts.map((f) => (
             <div key={f.label}>
               <dt>{f.label}</dt>
