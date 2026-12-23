@@ -18,7 +18,7 @@ const base = normalizeBase(process.env.VITE_BASE_PATH)
 // В коде сайта пути к картинкам и аудио записаны как "/images/..." и "/audio/...".
 // Если сайт лежит не в корне, добавляем к ним префикс (на своём домене плагин ничего не делает).
 function prefixPublicPaths(): Plugin {
-  const re = /(["'`])\/(images|audio)\//g
+  const re = /(["'`]|, )\/(images|audio|video)\//g
   return {
     name: 'prefix-public-paths',
     enforce: 'pre',

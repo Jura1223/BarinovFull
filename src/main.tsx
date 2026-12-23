@@ -1,19 +1,22 @@
 import React from "react";
 import { createRoot, hydrateRoot } from "react-dom/client";
-import { LandingPage } from "./components/LandingPage";
+import { App } from "./App";
+import { initAnalytics } from "./lib/analytics";
+import { slugFrom } from "./lib/paths";
 import "./styles.css";
 
-const rootElement = document.getElementById("root")!;
+const root = document.getElementById("root")!;
 const app = (
   <React.StrictMode>
-    <LandingPage />
+    <App slug={slugFrom(location.pathname)} />
   </React.StrictMode>
 );
 
-// После сборки (npm run build) в #root уже лежит готовый HTML страницы — его читают поисковики
-// и нейросети. Браузер «оживляет» его через hydrateRoot. В режиме разработки #root пустой.
-if (rootElement.hasChildNodes()) {
-  hydrateRoot(rootElement, app);
-} else {
-  createRoot(rootElement).render(app);
-}
+// Сигнал для запасного таймера в index.html: скрипты живы, анимации можно не отменять
+(window as unknown as { __app?: boolean }).__app = true;
+
+// После сборки в #root уже лежит готовый HTML страницы, браузер его «оживляет». В режиме разработки #root пустой.
+if (root.hasChildNodes()) hydrateRoot(root, app);
+else createRoot(root).render(app);
+
+initAnalytics();

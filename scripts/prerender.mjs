@@ -1,33 +1,37 @@
 // Запускается автоматически после `vite build` (см. package.json → "build").
-// Берёт готовую страницу и кладёт её HTML внутрь dist/index.html, чтобы поисковики
-// и нейросети видели весь текст сайта без выполнения скриптов.
+// Собирает каждую страницу в отдельный HTML-файл, чтобы поисковики и нейросети видели весь текст
+// без выполнения скриптов, а прямые адреса работали на GitHub Pages:
+//   dist/index.html, dist/<страница>/index.html, dist/404.html, dist/sitemap.xml
 import { createServer } from "vite";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const indexPath = path.join(root, "dist", "index.html");
-let html = fs.readFileSync(indexPath, "utf-8");
+const dist = path.join(root, "dist");
+const template = fs.readFileSync(path.join(dist, "index.html"), "utf-8");
 
-const server = await createServer({
-  root,
-  appType: "custom",
-  logLevel: "error",
-  server: { middlewareMode: true },
-});
+const ROOT = '<div id="root"></div>';
+const HEAD = /<!--HEAD-->[\s\S]*?<!--\/HEAD-->/;
+const HOME_ONLY = /<!--HOME-->([\s\S]*?)<!--\/HOME-->/g;
+if (!template.includes(ROOT) || !HEAD.test(template)) throw new Error("В dist/index.html не найдены метки #root или HEAD");
 
+const server = await createServer({ root, appType: "custom", logLevel: "error", server: { middlewareMode: true } });
 try {
-  const mod = await server.ssrLoadModule("/src/prerender.tsx");
-  const body = mod.renderPage();
-  const jsonLd = JSON.stringify(mod.structuredData());
-
-  if (!html.includes('<div id="root"></div>')) throw new Error('В dist/index.html не найден <div id="root"></div>');
-  html = html.replace('<div id="root"></div>', `<div id="root">${body}</div>`);
-  html = html.replace("<!--JSONLD-->", `<script type="application/ld+json">${jsonLd.replace(/</g, "\\u003c")}</script>`);
-
-  fs.writeFileSync(indexPath, html);
-  console.log(`prerender: ok (${(body.length / 1024).toFixed(0)} KB HTML внутри index.html)`);
+  const m = await server.ssrLoadModule("/src/prerender.tsx");
+  for (const page of [...m.pages, m.notFound]) {
+    const body = m.renderPage(page.slug);
+    // Функции вместо строк: в тексте могут быть символы $, которые replace трактует особо
+    const html = template
+      .replace(HEAD, () => m.renderHead(page))
+      .replace(HOME_ONLY, (_, inner) => (page.slug === "" ? inner.trim() : ""))
+      .replace(ROOT, () => `<div id="root">${body}</div>`);
+    const file = page.slug === "404" ? path.join(dist, "404.html") : path.join(dist, page.slug, "index.html");
+    fs.mkdirSync(path.dirname(file), { recursive: true });
+    fs.writeFileSync(file, html);
+    console.log(`prerender: /${page.slug} (${(html.length / 1024).toFixed(0)} KB)`);
+  }
+  fs.writeFileSync(path.join(dist, "sitemap.xml"), m.sitemap());
 } finally {
   await server.close();
 }

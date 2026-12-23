@@ -1,0 +1,238 @@
+import { createContext, useCallback, useContext, useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { createPortal } from "react-dom";
+import type { Video } from "@/content/site";
+import { track } from "@/lib/analytics";
+import { Icon } from "./ui";
+
+/** Что умеет показывать просмотрщик: ролик или картинку (скриншот отзыва, доказательство). */
+export type Slide = Video | { image: string; title: string; ratio: string };
+type Open = { slides: Slide[]; index: number; place: string };
+
+const Ctx = createContext<(slides: Slide[], index: number, place: string) => void>(() => {});
+export const useViewer = () => useContext(Ctx);
+
+const isImage = (s: Slide): s is Extract<Slide, { image: string }> => "image" in s;
+
+/** Есть ли у ролика источник. Без источника показываем просто кадр, без кнопки воспроизведения. */
+export const playable = (v: Video) => Boolean(v.file || v.vk || v.yt);
+
+export function ViewerProvider({ children }: { children: ReactNode }) {
+  const [open, setOpen] = useState<Open | null>(null);
+
+  const show = useCallback((slides: Slide[], index: number, place: string) => {
+    // Запись в истории: кнопка «Назад» на телефоне закрывает просмотр, а не сайт
+    // Без manual браузер при возврате прокручивал бы страницу к якорю из адреса (#slon и т. п.)
+    history.scrollRestoration = "manual";
+    history.pushState({ viewer: true }, "");
+    setOpen({ slides, index, place });
+  }, []);
+
+  useEffect(() => {
+    const onPop = () => {
+      setOpen(null);
+      requestAnimationFrame(() => (history.scrollRestoration = "auto"));
+    };
+    addEventListener("popstate", onPop);
+    return () => removeEventListener("popstate", onPop);
+  }, []);
+
+  const close = useCallback(() => {
+    if (history.state?.viewer) history.back();
+    else setOpen(null);
+  }, []);
+
+  return (
+    <Ctx.Provider value={show}>
+      {children}
+      {open && <Viewer {...open} onClose={close} onIndex={(index) => setOpen({ ...open, index })} />}
+    </Ctx.Provider>
+  );
+}
+
+function Viewer({ slides, index, place, onClose, onIndex }: Open & { onClose: () => void; onIndex: (i: number) => void }) {
+  const closeRef = useRef<HTMLButtonElement>(null);
+  const start = useRef<{ x: number; y: number } | null>(null);
+  const many = slides.length > 1;
+  const slide = slides[index];
+  const at = (d: number) => (index + d + slides.length) % slides.length;
+  const go = (d: number) => many && onIndex(at(d));
+  const goRef = useRef(go);
+  goRef.current = go;
+
+  useEffect(() => {
+    const root = document.getElementById("root")!;
+    const back = document.activeElement as HTMLElement | null;
+    const scroll = document.documentElement.style.overflow;
+    root.inert = true;
+    document.documentElement.style.overflow = "hidden";
+    closeRef.current?.focus({ preventScroll: true });
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+      if (e.key === "ArrowRight") goRef.current(1);
+      if (e.key === "ArrowLeft") goRef.current(-1);
+    };
+    addEventListener("keydown", onKey);
+    return () => {
+      root.inert = false;
+      document.documentElement.style.overflow = scroll;
+      removeEventListener("keydown", onKey);
+      back?.focus({ preventScroll: true });
+    };
+  }, [onClose]);
+
+  const [w, h] = (slide.ratio ?? "9/16").split("/").map(Number);
+
+  return createPortal(
+    <div
+      className="viewer"
+      role="dialog"
+      aria-modal="true"
+      aria-label={slide.title}
+      onTouchStart={(e) => (start.current = { x: e.touches[0].clientX, y: e.touches[0].clientY })}
+      onTouchEnd={(e) => {
+        const s = start.current;
+        start.current = null;
+        if (!s) return;
+        const dx = e.changedTouches[0].clientX - s.x;
+        const dy = e.changedTouches[0].clientY - s.y;
+        if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy) * 1.4) go(dx < 0 ? 1 : -1);
+        else if (dy > 90 && dy > Math.abs(dx) * 1.4) onClose();
+      }}
+    >
+      <div className="viewer-bar">
+        <span className="viewer-count">{many ? `${index + 1} из ${slides.length}` : ""}</span>
+        <button ref={closeRef} type="button" className="round" onClick={onClose} aria-label="Закрыть">
+          <Icon name="close" />
+        </button>
+      </div>
+
+      <div className="viewer-stage" onClick={(e) => e.target === e.currentTarget && onClose()}>
+        {many && <Side slide={slides[at(-1)]} dir="prev" onClick={() => go(-1)} />}
+        <div className="viewer-frame" style={{ "--r": w / h } as CSSProperties}>
+          {isImage(slide) ? <img key={slide.image} src={slide.image} alt={slide.title} /> : <Player key={slide.title + index} video={slide} place={place} />}
+        </div>
+        {many && <Side slide={slides[at(1)]} dir="next" onClick={() => go(1)} />}
+      </div>
+
+      <div className="viewer-foot">
+        {many && (
+          <button type="button" className="round" onClick={() => go(-1)} aria-label="Предыдущее">
+            <Icon name="left" />
+          </button>
+        )}
+        <p>{slide.title}</p>
+        {many && (
+          <button type="button" className="round" onClick={() => go(1)} aria-label="Следующее">
+            <Icon name="right" />
+          </button>
+        )}
+      </div>
+    </div>,
+    document.body,
+  );
+}
+
+/** Соседний ролик по краям экрана (только на широких экранах). */
+function Side({ slide, dir, onClick }: { slide: Slide; dir: "prev" | "next"; onClick: () => void }) {
+  return (
+    <button type="button" className={`viewer-side ${dir}`} onClick={onClick} tabIndex={-1} aria-hidden>
+      <img src={isImage(slide) ? slide.image : slide.poster} alt="" />
+    </button>
+  );
+}
+
+/* ---------- Плеер ---------- */
+
+type VkState = { time?: number; duration?: number };
+type VkPlayer = { on: (e: string, cb: (s: VkState) => void) => void };
+type VkApi = { VideoPlayer: (f: HTMLIFrameElement) => VkPlayer };
+
+let vkApi: Promise<VkApi> | null = null;
+/** Официальный скрипт VK для событий плеера: старт и просмотренное время. */
+function loadVk() {
+  vkApi ??= new Promise((ok, fail) => {
+    const s = document.createElement("script");
+    s.src = "https://vk.com/js/api/videoplayer.js";
+    s.async = true;
+    s.onload = () => ok((window as unknown as { VK: VkApi }).VK);
+    s.onerror = fail;
+    document.head.appendChild(s);
+  });
+  return vkApi;
+}
+
+function Player({ video, place }: { video: Video; place: string }) {
+  const frame = useRef<HTMLIFrameElement>(null);
+  const [ready, setReady] = useState(false);
+  const [slow, setSlow] = useState(false);
+  const key = video.vk ?? video.yt ?? video.file ?? "";
+  const params = { video: key, place };
+
+  const progress = (time: number, duration: number) => {
+    if (!duration) return;
+    if (time / duration >= 0.5) track("video_50", params, key);
+    if (time / duration >= 0.9) track("video_90", params, key);
+  };
+  const started = () => track("video_start", params, key);
+
+  useEffect(() => {
+    track("video_open", params);
+    const t = window.setTimeout(() => setSlow(true), 9000);
+    return () => clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  if (video.file)
+    return (
+      <video
+        src={video.file}
+        poster={video.poster}
+        controls
+        autoPlay
+        playsInline
+        onPlay={started}
+        onTimeUpdate={(e) => progress(e.currentTarget.currentTime, e.currentTarget.duration)}
+      />
+    );
+
+  const [oid, vid] = (video.vk ?? "").split("_");
+  const src = video.vk
+    ? `https://vk.com/video_ext.php?oid=${oid}&id=${vid}&hd=2&autoplay=1&js_api=1`
+    : `https://www.youtube-nocookie.com/embed/${video.yt}?autoplay=1&rel=0&playsinline=1`;
+  const direct = video.vk ? `https://vk.com/video${video.vk}` : `https://www.youtube.com/watch?v=${video.yt}`;
+
+  return (
+    <>
+      <img className="viewer-poster" src={video.poster} alt="" />
+      {!ready && <span className="spinner" aria-hidden />}
+      <iframe
+        ref={frame}
+        src={src}
+        title={video.title}
+        className={ready ? "on" : ""}
+        allow="autoplay; encrypted-media; fullscreen; picture-in-picture; screen-wake-lock"
+        allowFullScreen
+        onLoad={() => {
+          setReady(true);
+          if (!video.vk) return started();
+          loadVk()
+            .then((VK) => {
+              if (!frame.current) return;
+              const p = VK.VideoPlayer(frame.current);
+              p.on("started", started);
+              p.on("timeupdate", (s) => {
+                if (s.time) started();
+                progress(s.time ?? 0, s.duration ?? 0);
+              });
+            })
+            .catch(() => {});
+        }}
+      />
+      {slow && !ready && (
+        <a className="viewer-direct" href={direct} target="_blank" rel="noopener noreferrer">
+          Долго загружается? Открыть {video.vk ? "во ВКонтакте" : "на YouTube"}
+        </a>
+      )}
+    </>
+  );
+}
