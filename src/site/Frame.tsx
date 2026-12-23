@@ -1,5 +1,5 @@
-import { useEffect, useRef, useState, type ReactNode } from "react";
-import { contacts, drafts, finalCta, agentNote, metaNote, photoNote } from "@/content/site";
+import { Fragment, useEffect, useRef, useState, type ReactNode } from "react";
+import { contacts, drafts, finalCta, agentNote, metaNote, photoNotes } from "@/content/site";
 import { settings } from "@/content/settings";
 import { track } from "@/lib/analytics";
 import { useReveal } from "@/lib/fx";
@@ -10,8 +10,8 @@ import { contactLinks, Icon, TgButton } from "./ui";
 const nav = [
   { label: "Клиенты", to: "/#clients" },
   { label: "Кейсы", to: "/#cases" },
-  { label: "Видео", to: "/#works" },
   { label: "Услуги", to: "/#services" },
+  { label: "Видео", to: "/#works" },
   { label: "Отзывы", to: "/#reviews" },
   { label: "Обо мне", to: "/about/" },
 ];
@@ -228,11 +228,15 @@ function Footer({ slug }: { slug: string }) {
           {metaNote}
           <br />
           {agentNote}
-          <br />
-          {photoNote.text}{" "}
-          <a href={photoNote.href} target="_blank" rel="noopener noreferrer">
-            {photoNote.license}
-          </a>
+          {photoNotes.map((p) => (
+            <Fragment key={p.href}>
+              <br />
+              {p.text}{" "}
+              <a href={p.href} target="_blank" rel="noopener noreferrer">
+                {p.license}
+              </a>
+            </Fragment>
+          ))}
         </p>
         {settings.metrikaId && (
           <p className="fine">
@@ -252,7 +256,10 @@ function CursorLabel() {
     const el = ref.current!;
     let text = "";
     const move = (e: PointerEvent) => {
-      const t = (e.target as Element).closest?.<HTMLElement>("[data-cursor]")?.dataset.cursor ?? "";
+      // Поверх открытого ролика подписи быть не должно
+      const t = document.documentElement.classList.contains("viewing")
+        ? ""
+        : ((e.target as Element).closest?.<HTMLElement>("[data-cursor]")?.dataset.cursor ?? "");
       if (t) {
         const flip = e.clientX > innerWidth - 190;
         el.style.transform = `translate3d(${e.clientX + (flip ? -14 : 20)}px,${e.clientY + 20}px,0)${flip ? " translateX(-100%)" : ""}`;

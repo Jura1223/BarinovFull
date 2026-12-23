@@ -49,7 +49,7 @@ const faqNode = (url: string, items: QA[]) => ({
   mainEntity: items.map((i) => ({
     "@type": "Question",
     name: i.q,
-    acceptedAnswer: { "@type": "Answer", text: i.a },
+    acceptedAnswer: { "@type": "Answer", text: [i.a].flat().join("\n\n") },
   })),
 });
 

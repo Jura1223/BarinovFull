@@ -153,14 +153,20 @@ export const contactLinks = [
 export function Thumb({
   video,
   list,
+  slides: mixed,
   place,
   hint,
+  tag,
   className = "",
 }: {
   video: Video;
   list?: Video[];
+  /** Готовый набор для просмотра, если в нём не только ролики */
+  slides?: Slide[];
   place: string;
   hint?: string;
+  /** Метка в углу обложки: «До», «После» */
+  tag?: string;
   className?: string;
 }) {
   const open = useViewer();
@@ -170,7 +176,7 @@ export function Thumb({
         <Img src={video.poster} alt={video.title} />
       </span>
     );
-  const slides = (list ?? [video]).filter(playable);
+  const slides: Slide[] = mixed ?? (list ?? [video]).filter(playable);
   return (
     <button
       type="button"
@@ -186,6 +192,7 @@ export function Thumb({
           <i> просмотров</i>
         </span>
       )}
+      {tag && <span className="tag">{tag}</span>}
       {hint && <span className="hint">{hint}</span>}
       <span className="play" aria-hidden>
         <Icon name="play" />

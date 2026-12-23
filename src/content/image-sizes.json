@@ -3,6 +3,10 @@
 500,
 282
 ],
+"/images/cases/butuzov-profile.webp": [
+1200,
+530
+],
 "/images/cases/chernyak.webp": [
 1124,
 1192
@@ -30,6 +34,10 @@
 "/images/cases/oboronashop.webp": [
 321,
 593
+],
+"/images/cases/panchin-call-wide.webp": [
+1276,
+421
 ],
 "/images/cases/panchin-call.webp": [
 420,
@@ -111,6 +119,10 @@
 818,
 390
 ],
+"/images/cases/vorontsov-now.webp": [
+1056,
+976
+],
 "/images/logos/ntv.png": [
 128,
 128
@@ -131,6 +143,14 @@
 48,
 48
 ],
+"/images/people/aleksin.webp": [
+560,
+627
+],
+"/images/people/anthony-portrait.webp": [
+600,
+649
+],
 "/images/people/anthony-thumb.webp": [
 600,
 338
@@ -143,6 +163,10 @@
 900,
 506
 ],
+"/images/people/bogomazov.webp": [
+560,
+627
+],
 "/images/people/brands-honor-yandex.webp": [
 750,
 1000
@@ -154,6 +178,10 @@
 "/images/people/britva.webp": [
 235,
 326
+],
+"/images/people/butuzov.webp": [
+530,
+594
 ],
 "/images/people/collab-1.webp": [
 640,
@@ -171,6 +199,14 @@
 640,
 448
 ],
+"/images/people/drobyshevsky.webp": [
+560,
+627
+],
+"/images/people/dubynin.webp": [
+560,
+627
+],
 "/images/people/eidelman-new.jpg": [
 400,
 400
@@ -187,6 +223,10 @@
 479,
 559
 ],
+"/images/people/kazantseva.webp": [
+560,
+627
+],
 "/images/people/kurpatov-card.webp": [
 750,
 1000
@@ -194,6 +234,18 @@
 "/images/people/kurpatov.webp": [
 700,
 594
+],
+"/images/people/maximov.webp": [
+560,
+627
+],
+"/images/people/mishina.webp": [
+560,
+627
+],
+"/images/people/nelson.webp": [
+560,
+627
 ],
 "/images/people/panchin-new.jpg": [
 550,
@@ -203,6 +255,10 @@
 700,
 1089
 ],
+"/images/people/plieva-card.webp": [
+460,
+515
+],
 "/images/people/plieva.webp": [
 240,
 256
@@ -210,6 +266,22 @@
 "/images/people/pluzhnikova.jpg": [
 320,
 320
+],
+"/images/people/samburskaya.webp": [
+560,
+628
+],
+"/images/people/savvateev.webp": [
+560,
+627
+],
+"/images/people/semikhatov.webp": [
+560,
+627
+],
+"/images/people/surdin.webp": [
+560,
+627
 ],
 "/images/people/verdict-case.webp": [
 720,
@@ -219,6 +291,10 @@
 600,
 800
 ],
+"/images/people/volya-2022.webp": [
+720,
+778
+],
 "/images/people/volya-case.webp": [
 720,
 960
@@ -227,9 +303,17 @@
 600,
 800
 ],
+"/images/people/volya.webp": [
+560,
+430
+],
 "/images/people/vorontsov-card.webp": [
 480,
 480
+],
+"/images/people/vorontsov-color.webp": [
+1000,
+1000
 ],
 "/images/people/vorontsov.webp": [
 640,
@@ -315,6 +399,26 @@
 720,
 1245
 ],
+"/images/previewsforvideo/gogunsky-1.webp": [
+348,
+532
+],
+"/images/previewsforvideo/gogunsky-2.webp": [
+337,
+516
+],
+"/images/previewsforvideo/gogunsky-3.webp": [
+347,
+531
+],
+"/images/previewsforvideo/gogunsky-4.webp": [
+344,
+526
+],
+"/images/previewsforvideo/gogunsky-kuzya.webp": [
+716,
+1274
+],
 "/images/previewsforvideo/igor-feedback.webp": [
 720,
 1280
@@ -334,6 +438,138 @@
 "/images/previewsforvideo/igorexamplework4.webp": [
 287,
 440
+],
+"/images/previewsforvideo/vorontsov-before.webp": [
+360,
+640
+],
+"/images/profiles/aleksin.webp": [
+600,
+178
+],
+"/images/profiles/anthony.webp": [
+600,
+178
+],
+"/images/profiles/britva.webp": [
+600,
+266
+],
+"/images/profiles/chernyak.webp": [
+292,
+149
+],
+"/images/profiles/drobyshevsky.webp": [
+600,
+178
+],
+"/images/profiles/dubynin.webp": [
+600,
+178
+],
+"/images/profiles/eidelman.webp": [
+600,
+152
+],
+"/images/profiles/kazantseva.webp": [
+760,
+174
+],
+"/images/profiles/kurpatov.webp": [
+600,
+178
+],
+"/images/profiles/maximov.webp": [
+600,
+178
+],
+"/images/profiles/mishina.webp": [
+600,
+220
+],
+"/images/profiles/nelson.webp": [
+562,
+260
+],
+"/images/profiles/panchin.webp": [
+600,
+178
+],
+"/images/profiles/plieva.webp": [
+600,
+253
+],
+"/images/profiles/pluzhnikova.webp": [
+600,
+174
+],
+"/images/profiles/samburskaya.webp": [
+600,
+244
+],
+"/images/profiles/savvateev.webp": [
+600,
+123
+],
+"/images/profiles/semikhatov.webp": [
+600,
+178
+],
+"/images/profiles/surdin.webp": [
+600,
+178
+],
+"/images/profiles/verdict.webp": [
+600,
+181
+],
+"/images/profiles/volya.webp": [
+600,
+223
+],
+"/images/profiles/vorontsov-before.webp": [
+818,
+331
+],
+"/images/profiles/vorontsov-new.webp": [
+600,
+200
+],
+"/images/profiles/vorontsov-now.webp": [
+818,
+331
+],
+"/images/profiles/vorontsov-old.webp": [
+600,
+200
+],
+"/images/profiles/vorontsov-ru-new.webp": [
+566,
+215
+],
+"/images/profiles/vorontsov-ru-old.webp": [
+566,
+215
+],
+"/images/profiles/vorontsov.webp": [
+600,
+227
+],
+"/images/reviews/kwork-demiah.webp": [
+784,
+319
+],
+"/images/reviews/kwork-fevral.webp": [
+784,
+319
+],
+"/images/reviews/kwork-lesene.webp": [
+784,
+735
+],
+"/images/reviews/kwork-nodmal.webp": [
+784,
+716
 ],
 "/images/reviews/review1.webp": [
 396,
@@ -438,217 +674,5 @@
 "/images/site/reel-5.jpg": [
 576,
 1024
-],
-"/images/cases/butuzov-profile.webp": [
-1200,
-530
-],
-"/images/people/vorontsov-color.webp": [
-1000,
-1000
-],
-"/images/profiles/surdin.webp": [
-600,
-178
-],
-"/images/profiles/savvateev.webp": [
-600,
-123
-],
-"/images/profiles/semikhatov.webp": [
-600,
-178
-],
-"/images/profiles/dubynin.webp": [
-600,
-178
-],
-"/images/profiles/drobyshevsky.webp": [
-600,
-178
-],
-"/images/profiles/maximov.webp": [
-600,
-178
-],
-"/images/profiles/aleksin.webp": [
-600,
-178
-],
-"/images/profiles/anthony.webp": [
-600,
-178
-],
-"/images/profiles/eidelman.webp": [
-600,
-152
-],
-"/images/profiles/panchin.webp": [
-600,
-178
-],
-"/images/profiles/kurpatov.webp": [
-600,
-178
-],
-"/images/profiles/verdict.webp": [
-600,
-181
-],
-"/images/profiles/kazantseva.webp": [
-760,
-174
-],
-"/images/profiles/samburskaya.webp": [
-600,
-244
-],
-"/images/profiles/mishina.webp": [
-600,
-220
-],
-"/images/profiles/volya.webp": [
-600,
-223
-],
-"/images/profiles/plieva.webp": [
-600,
-253
-],
-"/images/profiles/britva.webp": [
-600,
-266
-],
-"/images/profiles/nelson.webp": [
-562,
-260
-],
-"/images/profiles/vorontsov.webp": [
-600,
-227
-],
-"/images/cases/vorontsov-now.webp": [
-1056,
-976
-],
-"/images/profiles/vorontsov-before.webp": [
-818,
-331
-],
-"/images/profiles/pluzhnikova.webp": [
-600,
-174
-],
-"/images/profiles/chernyak.webp": [
-292,
-149
-],
-"/images/people/surdin.webp": [
-560,
-627
-],
-"/images/people/savvateev.webp": [
-560,
-627
-],
-"/images/people/semikhatov.webp": [
-560,
-627
-],
-"/images/people/dubynin.webp": [
-560,
-627
-],
-"/images/people/drobyshevsky.webp": [
-560,
-627
-],
-"/images/people/maximov.webp": [
-560,
-627
-],
-"/images/people/aleksin.webp": [
-560,
-627
-],
-"/images/people/kazantseva.webp": [
-560,
-627
-],
-"/images/people/mishina.webp": [
-560,
-627
-],
-"/images/people/samburskaya.webp": [
-560,
-628
-],
-"/images/people/plieva-card.webp": [
-460,
-515
-],
-"/images/people/butuzov.webp": [
-530,
-594
-],
-"/images/profiles/vorontsov-now.webp": [
-818,
-331
-],
-"/images/people/volya.webp": [
-560,
-430
-],
-"/images/people/bogomazov.webp": [
-560,
-627
-],
-"/images/people/nelson.webp": [
-560,
-627
-],
-"/images/previewsforvideo/gogunsky-1.webp": [
-348,
-532
-],
-"/images/previewsforvideo/gogunsky-2.webp": [
-337,
-516
-],
-"/images/previewsforvideo/gogunsky-3.webp": [
-347,
-531
-],
-"/images/previewsforvideo/gogunsky-4.webp": [
-344,
-526
-],
-"/images/profiles/vorontsov-old.webp": [
-600,
-200
-],
-"/images/profiles/vorontsov-new.webp": [
-600,
-200
-],
-"/images/cases/panchin-call-wide.webp": [
-1276,
-421
-],
-"/images/reviews/kwork-lesene.webp": [
-784,
-735
-],
-"/images/reviews/kwork-nodmal.webp": [
-784,
-716
-],
-"/images/reviews/kwork-demiah.webp": [
-784,
-319
-],
-"/images/reviews/kwork-fevral.webp": [
-784,
-319
 ]
 }

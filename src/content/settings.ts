@@ -13,7 +13,7 @@ export const settings = {
   googleVerification: "",
 
   /** Публичная ссылка на подборку отзывов в Telegram. Пока пусто, ссылка «Больше отзывов в Telegram» не показывается. */
-  telegramReviewsUrl: "",
+  telegramReviewsUrl: "https://t.me/+wJABemsRSvEzYWQy",
 
   /** Дата последнего существенного изменения текстов: попадает в sitemap.xml. */
   contentUpdated: "2026-12-23",

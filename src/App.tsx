@@ -5,10 +5,12 @@ import { href } from "@/lib/paths";
 import { BackHome, Frame } from "@/site/Frame";
 import { Facts, Hero } from "@/site/Hero";
 import {
+  Backstage,
   Brands,
-  Cases,
   Clients,
   Faq,
+  Flagship,
+  MoreCases,
   People,
   Process,
   Projects,
@@ -32,12 +34,14 @@ function Home() {
     <Frame slug="">
       <Hero />
       <Clients />
-      <Cases />
+      <Flagship />
       <Services />
-      <Projects />
       <Works />
+      <MoreCases />
+      <Projects />
       <Reviews />
       <Process />
+      <Backstage />
       <Faq items={faq} />
     </Frame>
   );

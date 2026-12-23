@@ -62,9 +62,9 @@ export function Hero() {
         </div>
 
         <div className="hero-text">
-          <p className="hero-who">
-            <b className="name">{hero.name}</b>
-            {hero.role}
+          {/* Имя и роль уже видны в шапке. Здесь они остаются для поиска и программ чтения с экрана */}
+          <p className="sr">
+            {hero.name}, {hero.role}
           </p>
           <h1 className="t0">
             {hero.title.map((l) => (
@@ -89,12 +89,12 @@ export function Hero() {
   );
 }
 
-/** Главные цифры в один ряд. Отзывы на Kwork и общее число отзывов разделяет оранжевая черта. */
+/** Главные цифры в один ряд. */
 export function Facts({ className = "" }: { className?: string }) {
   return (
     <dl className={`facts ${className}`}>
       {hero.facts.map((f) => (
-        <div key={f.label} className={f.split ? "split" : ""}>
+        <div key={f.label}>
           <dt>{f.label}</dt>
           <dd>{f.value}</dd>
         </div>
