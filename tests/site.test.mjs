@@ -56,13 +56,14 @@ async function open(slug, { size = DESK, phone = size === PHONE, js = true } = {
   return page;
 }
 const html = (slug) => fs.readFileSync(path.join(dist, slug, "index.html"), "utf8");
+/** Дождаться конца плавной прокрутки: положение не меняется шесть замеров подряд. */
 const settle = (page) =>
   page.evaluate(async () => {
-    await new Promise((r) => setTimeout(r, 400));
-    let y = -1;
-    while (y !== scrollY) {
+    let y = scrollY;
+    for (let same = 0; same < 6;) {
+      await new Promise((r) => setTimeout(r, 100));
+      same = scrollY === y ? same + 1 : 0;
       y = scrollY;
-      await new Promise((r) => setTimeout(r, 150));
     }
     return y;
   });
@@ -192,8 +193,13 @@ test("Ссылка на кейс и на закрытую карточку пр�
     const page = await open("#" + hash);
     await settle(page);
     const el = page.locator("#" + hash);
-    const top = await el.evaluate((e) => e.getBoundingClientRect().top);
-    assert.ok(top > -60 && top < 420, `#${hash}: верх на ${top}`);
+    // Плавная прокрутка на загруженном компьютере может начаться не сразу
+    await page
+      .waitForFunction((h) => {
+        const top = document.getElementById(h).getBoundingClientRect().top;
+        return top > -60 && top < 420;
+      }, hash)
+      .catch(() => assert.fail(`#${hash}: страница не дошла до кейса`));
     if (hash === id) assert.ok(await el.evaluate((e) => e.open), `#${id} не раскрылся`);
     await page.done();
   };
