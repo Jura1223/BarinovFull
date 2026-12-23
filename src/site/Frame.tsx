@@ -96,7 +96,7 @@ function Header({ slug }: { slug: string }) {
   return (
     <header className={`header ${solid || open ? "solid" : ""}`}>
       <div className="rail header-row">
-        <a href={href("/")} className="logo" aria-label="Юра Баринов, контент-продюсер, на главную">
+        <a href={href("/")} className="logo" aria-label="Юра Баринов Контент-продюсер, на главную">
           Юра Баринов
           <small>Контент-продюсер</small>
         </a>
