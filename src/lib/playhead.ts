@@ -74,7 +74,6 @@ function program(gl: WebGLRenderingContext, vs: string, fs: string) {
     const s = gl.createShader(type)!;
     gl.shaderSource(s, src);
     gl.compileShader(s);
-    if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s) ?? "shader");
     gl.attachShader(p, s);
   }
   gl.linkProgram(p);
@@ -87,6 +86,9 @@ function program(gl: WebGLRenderingContext, vs: string, fs: string) {
     },
   };
 }
+
+/** Уступить главный поток: подготовка идёт короткими шагами и не мешает прокрутке и нажатиям. */
+const pause = (ms = 0) => new Promise<void>((r) => setTimeout(r, ms));
 
 const clamp = (x: number, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 const ease = (x: number) => (1 - Math.cos(Math.PI * x)) / 2;
@@ -111,12 +113,22 @@ export function startPlayhead(box: HTMLElement): () => void {
   let visible = true;
   let cleanup = () => {};
 
-  const begin = () => {
+  const begin = async () => {
+    // Декодируем картинку в фоне. Старые браузеры без этой функции возьмут обычный <img>
+    const pixels: TexImageSource = await createImageBitmap(img, { premultiplyAlpha: "none" }).catch(() => img);
     if (!alive) return;
     let quad: ReturnType<typeof program>, pts: ReturnType<typeof program>;
     try {
       quad = program(gl, QUAD_VS, QUAD_FS);
       pts = program(gl, POINT_VS, POINT_FS);
+      // Шейдеры собираются в фоне. Спрашиваем готовность, а не блокируем страницу ожиданием
+      const ext = gl.getExtension("KHR_parallel_shader_compile");
+      for (const { p } of [quad, pts]) {
+        for (let i = 0; ext && i < 60 && !gl.getProgramParameter(p, ext.COMPLETION_STATUS_KHR); i++) await pause(16);
+        await pause();
+        if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error("shader");
+      }
+      if (!alive) return;
     } catch {
       show();
       return;
@@ -143,7 +155,9 @@ export function startPlayhead(box: HTMLElement): () => void {
     gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
     for (const p of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T]) gl.texParameteri(gl.TEXTURE_2D, p, gl.CLAMP_TO_EDGE);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, pixels);
+    await pause();
+    if (!alive) return;
     gl.enable(gl.BLEND);
     gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
 
@@ -286,7 +300,7 @@ export function startPlayhead(box: HTMLElement): () => void {
     };
   };
 
-  img.decode().then(begin, show);
+  img.decode().then(begin).catch(show);
 
   return () => {
     alive = false;
