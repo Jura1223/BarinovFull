@@ -16,5 +16,5 @@ export const settings = {
   telegramReviewsUrl: "https://t.me/+wJABemsRSvEzYWQy",
 
   /** Дата последнего существенного изменения текстов: попадает в sitemap.xml. */
-  contentUpdated: "2026-12-23",
+  contentUpdated: "2026-12-24",
 };

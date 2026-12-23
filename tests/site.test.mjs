@@ -1,0 +1,304 @@
+// Проверки собранного сайта в настоящем браузере. Запуск: npm run build && npm test
+// Нужен установленный Chrome или Edge. Сеть не нужна: запросы наружу здесь отключены.
+import { after, before, test } from "node:test";
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import path from "node:path";
+import zlib from "node:zlib";
+import { fileURLToPath } from "node:url";
+import { chromium } from "playwright-core";
+import { preview } from "vite";
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const dist = path.join(root, "dist");
+const PAGES = ["", "prodyusirovanie/", "kontent-strategiya/", "scenarii-i-montazh/", "about/"];
+const PHONE = { width: 390, height: 844 };
+const DESK = { width: 1366, height: 768 };
+
+let server, browser, url;
+
+before(async () => {
+  assert.ok(fs.existsSync(path.join(dist, "index.html")), "Сначала соберите сайт: npm run build");
+  server = await preview({ root, preview: { port: 4499, strictPort: false }, logLevel: "error" });
+  url = server.resolvedUrls.local[0];
+  for (const channel of ["chrome", "msedge"])
+    browser ??= await chromium.launch({ channel }).catch(() => undefined);
+  assert.ok(browser, "Не найден Chrome или Edge");
+});
+after(async () => {
+  await browser?.close();
+  await server?.close();
+});
+
+/** Новая вкладка. Собирает ошибки страницы и адреса запросов, наружу никого не выпускает. */
+async function open(slug, { size = DESK, phone = size === PHONE, js = true } = {}) {
+  const ctx = await browser.newContext({
+    viewport: size,
+    hasTouch: phone,
+    isMobile: phone,
+    javaScriptEnabled: js,
+  });
+  const page = await ctx.newPage();
+  page.setDefaultTimeout(9000);
+  page.errors = [];
+  page.requests = [];
+  page.on("pageerror", (e) => page.errors.push(e.message));
+  page.on("console", (m) => {
+    if (m.type() === "error" && !/ERR_FAILED/.test(m.text())) page.errors.push(m.text());
+  });
+  page.on("request", (r) => page.requests.push(r.url()));
+  await page.route(
+    (u) => u.origin !== new URL(url).origin,
+    (r) => r.abort(),
+  );
+  await page.goto(url + slug, { waitUntil: "load" });
+  page.done = () => ctx.close();
+  return page;
+}
+const html = (slug) => fs.readFileSync(path.join(dist, slug, "index.html"), "utf8");
+const settle = (page) =>
+  page.evaluate(async () => {
+    await new Promise((r) => setTimeout(r, 400));
+    let y = -1;
+    while (y !== scrollY) {
+      y = scrollY;
+      await new Promise((r) => setTimeout(r, 150));
+    }
+    return y;
+  });
+
+test("HTML без скриптов: заголовок, описание, canonical, разметка для поиска", () => {
+  const seen = new Set();
+  for (const slug of PAGES) {
+    const h = html(slug);
+    const pick = (re) => h.match(re)?.[1] ?? "";
+    const title = pick(/<title>([^<]+)/);
+    const description = pick(/name="description" content="([^"]+)/);
+    assert.ok(title && !seen.has(title), `${slug}: заголовок пустой или повторяется`);
+    seen.add(title);
+    assert.ok(description.length > 80, `${slug}: короткое описание`);
+    assert.equal(pick(/rel="canonical" href="([^"]+)/), `https://yurabarinov.ru/${slug}`);
+    assert.equal(h.match(/<h1[\s>]/g)?.length, 1, `${slug}: нужен ровно один h1`);
+    const graph = JSON.parse(pick(/ld\+json">([\s\S]*?)<\/script>/))["@graph"];
+    const faq = graph.find((n) => n["@type"] === "FAQPage");
+    for (const q of faq?.mainEntity ?? []) {
+      assert.ok(h.includes(q.name), `${slug}: вопроса «${q.name}» нет на странице`);
+      assert.ok(q.acceptedAnswer.text.length > 20);
+    }
+    assert.ok(!/—|–/.test(h), `${slug}: длинное тире в тексте`);
+    assert.ok(!/5000\+/.test(h), `${slug}: устаревшая цифра отзывов`);
+  }
+  const map = fs.readFileSync(path.join(dist, "sitemap.xml"), "utf8");
+  for (const slug of PAGES) assert.ok(map.includes(`<loc>https://yurabarinov.ru/${slug}</loc>`));
+});
+
+test("Внутренние ссылки, якоря, картинки и файлы существуют", () => {
+  const base = new URL(url).pathname;
+  const ids = Object.fromEntries(
+    PAGES.map((s) => [s, new Set([...html(s).matchAll(/ id="([^"]+)"/g)].map((m) => m[1]))]),
+  );
+  for (const slug of PAGES) {
+    const h = html(slug);
+    for (const [, href] of h.matchAll(/<a [^>]*href="([^"]+)"/g)) {
+      if (/^(https?:|mailto:|tel:)/.test(href)) continue;
+      const u = new URL(href, url + slug);
+      const to = u.pathname.slice(base.length);
+      assert.ok(to in ids, `${slug}: ссылка в никуда ${href}`);
+      if (u.hash) assert.ok(ids[to].has(u.hash.slice(1)), `${slug}: нет якоря ${href}`);
+    }
+    for (const [, src] of h.matchAll(/ (?:src|poster)="(\/[^"]+)"/g)) {
+      const file = path.join(dist, decodeURI(src).slice(base.length - 1));
+      assert.ok(fs.existsSync(file), `${slug}: нет файла ${src}`);
+    }
+    for (const [img] of h.matchAll(/<img [^>]*>/g))
+      assert.ok(/ alt="/.test(img), `нет alt: ${img}`);
+  }
+});
+
+test("Кнопки Telegram ведут к Юре, у каждой готовое сообщение", () => {
+  for (const slug of PAGES) {
+    const links = [
+      ...html(slug).matchAll(/<a [^>]*href="(https:\/\/t\.me\/yurabarinov[^"]*)"[^>]*>/g),
+    ];
+    assert.ok(links.length >= 3, `${slug}: мало кнопок Telegram`);
+    let ready = 0;
+    for (const [tag, href] of links) {
+      assert.ok(/rel="[^"]*noopener/.test(tag), `${slug}: нет noopener`);
+      const text = new URL(href.replace(/&amp;/g, "&")).searchParams.get("text");
+      if (text) (assert.ok(text.length > 15 && !/undefined/.test(text)), ready++);
+    }
+    assert.ok(ready >= 3, `${slug}: кнопки без готового текста`);
+  }
+});
+
+test("Пометки: Instagram со звёздочкой, иностранные агенты с двумя", () => {
+  for (const slug of PAGES) {
+    const text = html(slug)
+      .replace(/<script[\s\S]*?<\/script>/g, "")
+      .replace(/<!-- -->/g, "")
+      .replace(/<[^>]+>/g, "\n");
+    for (const m of text.matchAll(/(Эйдельман|Казанцева)(?!\*\*)[^\n]{0,40}/g))
+      assert.ok(/внесены Минюстом/.test(m[0]), `${slug}: нет пометки «${m[0]}»`);
+    for (const m of text.matchAll(/Instagram(?!\*)[^\n]{0,40}/g))
+      assert.ok(/принадлежит/.test(m[0]), `${slug}: нет пометки «${m[0]}»`);
+  }
+});
+
+test("Без JavaScript весь текст виден", async () => {
+  const page = await open("", { js: false });
+  for (const sel of ["h1", "#vorontsov", "#gogunsky", "#services", "#works", "#faq", "#contact"]) {
+    const el = page.locator(sel).first();
+    assert.ok(await el.isVisible(), `не видно ${sel}`);
+    assert.equal(await el.evaluate((e) => getComputedStyle(e).opacity), "1");
+  }
+  await page.done();
+});
+
+for (const width of [320, 375, 430, 768, 1280, 1920])
+  test(`Ширина ${width}: ничего не вылезает за экран, нет ошибок`, async () => {
+    const size = { width, height: 800 };
+    await Promise.all(
+      PAGES.map(async (slug) => {
+        const page = await open(slug, { size, phone: width < 1000 });
+        const wide = await page.evaluate(
+          () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+        );
+        assert.ok(wide <= 0, `/${slug}: лишняя ширина ${wide}px`);
+        assert.deepEqual(page.errors, [], `/${slug}`);
+        await page.done();
+      }),
+    );
+  });
+
+test("Меню на телефоне открывается, закрывается по Escape и ведёт к разделу", async () => {
+  const page = await open("", { size: PHONE });
+  await page.click(".burger");
+  assert.ok(await page.locator("#menu").isVisible());
+  await page.keyboard.press("Escape");
+  assert.ok(!(await page.locator("#menu").isVisible()));
+  await page.click(".burger");
+  await page.click('#menu a[href$="#reviews"]');
+  await settle(page);
+  assert.ok(!(await page.locator("#menu").isVisible()));
+  const top = await page.locator("#reviews").evaluate((e) => e.getBoundingClientRect().top);
+  assert.ok(top > -120 && top < 200, `раздел не под шапкой: ${top}`);
+  await page.done();
+});
+
+test("Ссылка на кейс и на закрытую карточку приводит куда надо", async () => {
+  const id = html("").match(/<details[^>]* id="([^"]+)"/)?.[1];
+  assert.ok(id, "на главной нет карточек с якорем");
+  const check = async (hash) => {
+    const page = await open("#" + hash);
+    await settle(page);
+    const el = page.locator("#" + hash);
+    const top = await el.evaluate((e) => e.getBoundingClientRect().top);
+    assert.ok(top > -60 && top < 420, `#${hash}: верх на ${top}`);
+    if (hash === id) assert.ok(await el.evaluate((e) => e.open), `#${id} не раскрылся`);
+    await page.done();
+  };
+  await Promise.all(["gogunsky", "butuzov", "vorontsov", id].map(check));
+});
+
+test("Раскрывающиеся блоки: подробности кейса, услуги по одной", async () => {
+  const page = await open("");
+  const more = page.locator("#vorontsov .case-more");
+  await more.locator("summary").click();
+  await page.waitForTimeout(600);
+  assert.ok(await more.locator(".case-more-body").isVisible());
+  const cards = page.locator(".service");
+  await cards.nth(0).locator("summary").click();
+  await page.waitForTimeout(700);
+  await cards.nth(1).locator("summary").click();
+  await page.waitForTimeout(700);
+  const state = await cards.evaluateAll((l) => l.map((e) => e.open));
+  assert.deepEqual(state.slice(0, 2), [false, true]);
+  await page.done();
+});
+
+for (const [name, size] of [
+  ["телефон", PHONE],
+  ["компьютер", DESK],
+])
+  test(`Плеер, ${name}: видео грузится только по нажатию, листается, закрывается на том же месте`, async () => {
+    const page = await open("", { size });
+    const media = () => page.requests.filter((r) => /\.mp4|vk\.com|youtube/.test(r));
+    const thumb = page.locator("#works .film button").first();
+    await thumb.evaluate((e) => e.scrollIntoView({ block: "center", behavior: "instant" }));
+    const y = await settle(page);
+    assert.deepEqual(media(), [], "видео запрошено до нажатия");
+    await thumb.evaluate((e) => e.click());
+    await page.waitForFunction(() => document.querySelector(".viewer video")?.currentTime > 0.3);
+    assert.ok(media().some((r) => r.endsWith(".mp4")));
+    assert.ok(await page.evaluate(() => document.documentElement.classList.contains("viewing")));
+
+    // Ничего не лежит поверх ролика, фон сплошной чёрный
+    const over = await page.evaluate(() => {
+      const box = document.querySelector(".viewer-frame");
+      const f = box.getBoundingClientRect();
+      return [...document.querySelectorAll(".viewer button, .viewer p")]
+        .filter((e) => !box.contains(e))
+        .filter((e) => {
+          const r = e.getBoundingClientRect();
+          return (
+            r.left < f.right - 1 &&
+            r.right > f.left + 1 &&
+            r.top < f.bottom - 1 &&
+            r.bottom > f.top + 1
+          );
+        }).length;
+    });
+    assert.equal(over, 0, "кнопки перекрывают ролик");
+    const bg = await page.locator(".viewer").evaluate((e) => getComputedStyle(e).backgroundColor);
+    assert.equal(bg, "rgb(0, 0, 0)");
+
+    await page.click(".viewer-arrow.next");
+    await page.waitForSelector(".viewer iframe");
+    assert.match(await page.locator(".viewer-bar").innerText(), /^2 из/);
+    await page.keyboard.press("Escape");
+    await page.waitForSelector(".viewer", { state: "detached" });
+    assert.ok(Math.abs((await settle(page)) - y) < 3, "страница уехала");
+
+    // Кнопка «Назад» закрывает ролик, а не страницу
+    await thumb.evaluate((e) => e.click());
+    await page.waitForSelector(".viewer");
+    await page.goBack();
+    await page.waitForSelector(".viewer", { state: "detached" });
+    assert.ok(Math.abs((await settle(page)) - y) < 3, "страница уехала после «Назад»");
+    assert.ok(!(await page.evaluate(() => document.documentElement.classList.contains("viewing"))));
+    assert.deepEqual(page.errors, []);
+    await page.done();
+  });
+
+test("Отзывы: стрелки листают, скриншот увеличивается", async () => {
+  // На телефоне ленту листают пальцем, стрелки появляются с планшета
+  const page = await open("", { size: { width: 768, height: 1024 } });
+  const box = page.locator("#reviews");
+  await box.evaluate((e) => e.scrollIntoView({ behavior: "instant" }));
+  const strip = box.locator(".review-strip");
+  await box.locator(".arrows button").last().click();
+  await page.waitForTimeout(800);
+  assert.ok((await strip.evaluate((e) => e.scrollLeft)) > 40, "лента не сдвинулась");
+  await page.locator(".kwork button").first().click();
+  await page.waitForSelector(".viewer img");
+  await page.done();
+});
+
+test("Вес: страницы, скрипты и первый экран не толстеют", async () => {
+  const gz = (f) => zlib.gzipSync(fs.readFileSync(f)).length / 1024;
+  const assets = fs.readdirSync(path.join(dist, "assets"));
+  const sum = (ext) =>
+    assets.filter((f) => f.endsWith(ext)).reduce((s, f) => s + gz(path.join(dist, "assets", f)), 0);
+  assert.ok(sum(".js") < 110, `скрипты ${sum(".js").toFixed(0)} КБ`);
+  assert.ok(sum(".css") < 18, `стили ${sum(".css").toFixed(0)} КБ`);
+  assert.ok(gz(path.join(dist, "index.html")) < 32, "главная в HTML");
+
+  const page = await open("", { size: PHONE });
+  await page.waitForTimeout(800);
+  const kb = await page.evaluate(
+    () =>
+      performance.getEntriesByType("resource").reduce((s, r) => s + r.encodedBodySize, 0) / 1024,
+  );
+  assert.ok(kb < 1500, `первая загрузка ${kb.toFixed(0)} КБ`);
+  await page.done();
+});

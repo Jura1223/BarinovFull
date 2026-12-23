@@ -209,6 +209,7 @@ export function Shot({
   ratio,
   list,
   className = "",
+  place = "photo",
 }: {
   src: string;
   thumb?: string;
@@ -216,6 +217,7 @@ export function Shot({
   ratio: string;
   list?: Slide[];
   className?: string;
+  place?: string;
 }) {
   const open = useViewer();
   const slides = list ?? [{ image: src, title: alt, ratio }];
@@ -228,7 +230,10 @@ export function Shot({
       type="button"
       className={`shot ${className}`}
       data-cursor="Увеличить"
-      onClick={() => open(slides, i, "shot")}
+      onClick={() => {
+        track("image_open", { place });
+        open(slides, i, "shot");
+      }}
       aria-label={`Увеличить: ${alt}`}
     >
       <Img src={thumb ?? src} alt={alt} />

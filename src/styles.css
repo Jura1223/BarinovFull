@@ -895,6 +895,9 @@ main > .services:last-child { margin-bottom: clamp(24px, 4vw, 56px); }
 }
 @media (max-width: 350px) {
   .facts { grid-template-columns: auto auto; gap: 10px; }
+  .logos { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+  .logos li { padding: 5px; gap: 5px; font-size: 0.74rem; }
+  .logos img.full { max-width: 100%; }
 }
 
 /* Планшет: видеоотзыв строкой, а не во всю ширину */

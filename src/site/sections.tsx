@@ -950,7 +950,13 @@ function ReviewCard({ r }: { r: Review }) {
     <figure className={`review card ${r.type}`}>
       {r.type === "video" && <Thumb video={r.video} list={reviewVideos} place="reviews" />}
       {r.type === "shot" && (
-        <Shot src={r.src} alt={`Отзыв: ${r.name}, ${r.role}`} ratio={r.ratio} list={shots} />
+        <Shot
+          src={r.src}
+          alt={`Отзыв: ${r.name}, ${r.role}`}
+          ratio={r.ratio}
+          list={shots}
+          place="reviews"
+        />
       )}
       {r.quote && <blockquote>«{r.quote}»</blockquote>}
       {r.type === "voice" && <VoicePlayer voice={r.voice} name={r.name} />}
@@ -985,7 +991,13 @@ export function Reviews() {
         <ul>
           {kworkReviews.map((r) => (
             <li key={r.src} className={isTall(r.src) ? "long" : ""}>
-              <Shot src={r.src} alt={r.alt} ratio={ratioOf(r.src)} list={kworkShots} />
+              <Shot
+                src={r.src}
+                alt={r.alt}
+                ratio={ratioOf(r.src)}
+                list={kworkShots}
+                place="kwork"
+              />
             </li>
           ))}
         </ul>
