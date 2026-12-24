@@ -35,3 +35,6 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Свои копии роликов: лежат отдельно от Git, см. docs/video.md
+public/own-video/

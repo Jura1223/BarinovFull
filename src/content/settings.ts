@@ -13,7 +13,13 @@ export const settings = {
   googleVerification: "",
 
   /** Публичная ссылка на подборку отзывов в Telegram. Пока пусто, ссылка «Больше отзывов в Telegram» не показывается. */
-  telegramReviewsUrl: "https://t.me/+wJABemsRSvEzYWQy",
+  telegramReviewsUrl: "",
+
+  /**
+   * Адрес хранилища со своими копиями роликов, со слешем в конце. Пока пусто, ролики с полем own играют из VK.
+   * На своём компьютере задаётся в .env.local: VITE_VIDEO_BASE=/own-video/. Подробнее: docs/video.md
+   */
+  videoBase: (import.meta.env.VITE_VIDEO_BASE as string | undefined) ?? "",
 
   /** Дата последнего существенного изменения текстов: попадает в sitemap.xml. */
   contentUpdated: "2026-12-24",

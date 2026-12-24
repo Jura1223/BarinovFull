@@ -11,6 +11,7 @@ import {
 } from "react";
 import { createPortal } from "react-dom";
 import type { Video } from "@/content/site";
+import { settings } from "@/content/settings";
 import { track } from "@/lib/analytics";
 import { Icon } from "./ui";
 
@@ -24,7 +25,11 @@ export const useViewer = () => useContext(Ctx);
 const isImage = (s: Slide): s is Extract<Slide, { image: string }> => "image" in s;
 
 /** Есть ли у ролика источник. Без источника показываем просто кадр, без кнопки воспроизведения. */
-export const playable = (v: Video) => Boolean(v.file || v.vk || v.yt);
+export const playable = (v: Video) => Boolean(ownFile(v) || v.vk || v.yt);
+
+/** Адрес своей копии ролика: файл сайта или файл в подключённом хранилище. */
+const ownFile = (v: Video) =>
+  v.file ?? (v.own && settings.videoBase ? settings.videoBase + v.own : undefined);
 
 export function ViewerProvider({ children }: { children: ReactNode }) {
   const [open, setOpen] = useState<Open | null>(null);
@@ -219,6 +224,11 @@ function Player({ video, place }: { video: Video; place: string }) {
   const frame = useRef<HTMLIFrameElement>(null);
   const [ready, setReady] = useState(false);
   const [slow, setSlow] = useState(false);
+  // Своя копия не открылась, а запасной вариант есть: играем его
+  const [failed, setFailed] = useState(false);
+  const file = failed ? undefined : ownFile(video);
+  const spare = Boolean(video.vk || video.yt);
+  const own = useRef<HTMLVideoElement>(null);
   const key = video.vk ?? video.yt ?? video.file ?? "";
   const params = { video: key, place };
 
@@ -236,10 +246,19 @@ function Player({ video, place }: { video: Video; place: string }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  if (video.file)
+  useEffect(() => {
+    if (!file || !spare) return;
+    // За 12 секунд не пришло даже начало файла: хранилище недоступно
+    const t = window.setTimeout(() => own.current?.readyState === 0 && setFailed(true), 12000);
+    return () => clearTimeout(t);
+  }, [file, spare]);
+
+  if (file)
     return (
       <video
-        src={video.file}
+        ref={own}
+        src={file}
+        onError={() => spare && setFailed(true)}
         poster={video.poster}
         controls
         autoPlay
