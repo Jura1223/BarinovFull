@@ -17,7 +17,7 @@ export const pageUrl = (slug: string) => `${SITE_URL}/${slug ? slug + "/" : ""}`
 export function renderHead(p: PageMeta) {
   const url = pageUrl(p.slug);
   const missing = p.slug === notFound.slug;
-  const image = `${SITE_URL}/og-image.jpg`;
+  const image = SITE_URL + (p.image ?? "/og-image.jpg");
   const tags = [
     `<title>${esc(p.title)}</title>`,
     `<meta name="description" content="${esc(p.description)}" />`,
@@ -26,7 +26,7 @@ export function renderHead(p: PageMeta) {
       `<meta name="yandex-verification" content="${esc(settings.yandexVerification)}" />`,
     settings.googleVerification &&
       `<meta name="google-site-verification" content="${esc(settings.googleVerification)}" />`,
-    `<meta property="og:type" content="website" />`,
+    `<meta property="og:type" content="${p.article ? "article" : "website"}" />`,
     `<meta property="og:site_name" content="Юрий Баринов, контент-продюсер" />`,
     `<meta property="og:locale" content="ru_RU" />`,
     !missing && `<meta property="og:url" content="${url}" />`,
@@ -35,7 +35,7 @@ export function renderHead(p: PageMeta) {
     `<meta property="og:image" content="${image}" />`,
     `<meta property="og:image:width" content="1200" />`,
     `<meta property="og:image:height" content="630" />`,
-    `<meta property="og:image:alt" content="Юрий Баринов, контент-продюсер" />`,
+    `<meta property="og:image:alt" content="${esc(p.image ? p.crumb : "Юрий Баринов, контент-продюсер")}" />`,
     `<meta name="twitter:card" content="summary_large_image" />`,
     !missing &&
       `<script type="application/ld+json">${JSON.stringify(structuredData(p)).replace(/</g, "\\u003c")}</script>`,
@@ -119,6 +119,20 @@ function structuredData(p: PageMeta) {
       areaServed: "RU",
     };
     graph = [website, person, service, crumbs, faqNode(url, sp.faq)];
+  } else if (p.article) {
+    const article = {
+      "@type": "Article",
+      "@id": url + "#article",
+      headline: p.crumb,
+      description: p.description,
+      image: SITE_URL + p.image,
+      inLanguage: "ru",
+      mainEntityOfPage: url,
+      author: { "@id": id.person },
+      publisher: { "@id": id.person },
+      about: { "@type": "Person", name: "Игорь Воронцов" },
+    };
+    graph = [website, person, article, crumbs];
   } else {
     graph = [
       website,

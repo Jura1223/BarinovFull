@@ -1,8 +1,18 @@
 import type { QA, Video, Voice } from "./site";
+import { vorontsovPage } from "./cases";
 import { drafts, verdiktVoice, works } from "./site";
 
 /** Страницы сайта: адрес, заголовки для поиска. Из этого списка строятся HTML-файлы и sitemap.xml. */
-export type PageMeta = { slug: string; title: string; description: string; crumb: string };
+export type PageMeta = {
+  slug: string;
+  title: string;
+  description: string;
+  crumb: string;
+  /** Своя картинка для мессенджеров и соцсетей, 1200×630. Без неё общая og-image.jpg */
+  image?: string;
+  /** Рассказ о проекте: другая разметка для поиска */
+  article?: boolean;
+};
 
 export const pages: PageMeta[] = [
   {
@@ -32,6 +42,15 @@ export const pages: PageMeta[] = [
     title: "Сценарии и монтаж Reels, Shorts и YouTube под ключ | Юрий Баринов",
     description:
       "Сценарии и видеомонтаж под ключ или только монтаж из ваших исходников: Reels, Shorts, TikTok, выпуски для YouTube, реклама. Примеры роликов на 3,7, 14 и 17 млн просмотров.",
+  },
+  {
+    slug: vorontsovPage.slug,
+    crumb: "Кейс Игоря Воронцова",
+    title: "Кейс Игоря Воронцова: с 15 до 730 тысяч подписчиков за год | Юрий Баринов",
+    description:
+      "Как блог эксперта по здоровью вырос с 15 до 730 тысяч подписчиков за год без рекламы: ролики до и после, рост на площадках, запуск на 12 млн ₽ и видеоотзыв Игоря Воронцова.",
+    image: "/og-vorontsov.jpg",
+    article: true,
   },
   {
     slug: "about",
@@ -88,7 +107,15 @@ export type ServicePage = {
   bounds?: { title: string; text: string[] };
   cases: {
     title: string;
-    items: { id: string; name: string; what: string; result: string; photo?: string }[];
+    items: {
+      id: string;
+      name: string;
+      what: string;
+      result: string;
+      photo?: string;
+      /** Отдельная страница кейса. Без неё ссылка ведёт к кейсу на главной */
+      page?: string;
+    }[];
   };
   faq: QA[];
   next: { slug: string; label: string }[];
@@ -204,6 +231,7 @@ export const servicePages: ServicePage[] = [
         {
           id: "vorontsov",
           name: "Игорь Воронцов",
+          page: `/${vorontsovPage.slug}/`,
           what: "Структура, упаковка, монтаж, консультации",
           result: "С 15 тыс. до 730 тыс. подписчиков за год без рекламы",
           photo: "/images/people/vorontsov-color.webp",

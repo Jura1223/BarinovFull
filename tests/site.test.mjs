@@ -11,7 +11,7 @@ import { preview } from "vite";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const dist = path.join(root, "dist");
-const PAGES = ["", "prodyusirovanie/", "kontent-strategiya/", "scenarii-i-montazh/", "about/"];
+const PAGES = ["", "prodyusirovanie/", "kontent-strategiya/", "scenarii-i-montazh/", "cases/igor-vorontsov/", "about/"];
 const PHONE = { width: 390, height: 844 };
 const DESK = { width: 1366, height: 768 };
 

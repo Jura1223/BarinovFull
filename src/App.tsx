@@ -1,8 +1,10 @@
 import { faq } from "@/content/site";
 import { about, daryaCase, servicePages, type ServicePage } from "@/content/pages";
+import { vorontsovPage } from "@/content/cases";
 import type { CSSProperties } from "react";
 import { drafts } from "@/content/site";
 import { href } from "@/lib/paths";
+import { CasePage } from "@/site/CasePage";
 import { BackHome, Frame } from "@/site/Frame";
 import { Facts, Hero } from "@/site/Hero";
 import {
@@ -26,6 +28,7 @@ import { Icon, Img, Shot, TgButton, Thumb, VoicePlayer } from "@/site/ui";
 export function App({ slug }: { slug: string }) {
   if (slug === "") return <Home />;
   if (slug === "about") return <About />;
+  if (slug === vorontsovPage.slug) return <CasePage />;
   const page = servicePages.find((p) => p.slug === slug);
   return page ? <ServiceView page={page} /> : <NotFound />;
 }
@@ -87,7 +90,7 @@ function CaseLinks({ items }: { items: ServicePage["cases"]["items"] }) {
     <ul className="case-links">
       {items.map((c) => (
         <li key={c.id}>
-          <a className="card" href={href(`/#${c.id}`)}>
+          <a className="card" href={href(c.page ?? `/#${c.id}`)}>
             {c.photo && <Img src={c.photo} alt="" />}
             <span>
               <h3 className="name">{c.name}</h3>

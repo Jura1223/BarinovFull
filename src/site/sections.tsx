@@ -334,7 +334,7 @@ const proofThumbs = [
 ];
 
 /** Рост подписчиков: обычный столбчатый график со шкалой. Известны две точки, поэтому и столбцов два. */
-function Growth() {
+export function Growth() {
   const box = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const el = box.current!;
@@ -400,7 +400,7 @@ function Growth() {
 }
 
 /** Ряд роликов. На узком экране листается пальцем или мышью, полоска показывает, сколько впереди. */
-function Slider({ children }: { children: ReactNode }) {
+export function Slider({ children }: { children: ReactNode }) {
   const { ref } = useStrip();
   return (
     <div className="strip-wrap">
@@ -504,6 +504,9 @@ export function Flagship() {
             <figcaption>На Игоря подписались Дмитрий Белоконь и Влад Топалов</figcaption>
           </figure>
         </CaseMore>
+        <a className="btn line case-link" href={href("/cases/igor-vorontsov/")}>
+          Читать кейс Игоря целиком
+        </a>
       </article>
     </section>
   );
