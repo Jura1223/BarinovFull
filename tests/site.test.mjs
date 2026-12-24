@@ -229,7 +229,9 @@ for (const [name, size] of [
   test(`Плеер, ${name}: видео грузится только по нажатию, листается, закрывается на том же месте`, async () => {
     const page = await open("", { size });
     const media = () => page.requests.filter((r) => /\.mp4|vk\.com|youtube/.test(r));
-    const thumb = page.locator("#works .film button").first();
+    // Хранилище своих копий «недоступно»: следующий ролик должен сам перейти на VK
+    await page.route(/\/own-video\//, (r) => r.abort());
+    const thumb = page.locator('#works .film button[aria-label*="роль Кузи"]');
     await thumb.evaluate((e) => e.scrollIntoView({ block: "center", behavior: "instant" }));
     const y = await settle(page);
     assert.deepEqual(media(), [], "видео запрошено до нажатия");
@@ -260,7 +262,7 @@ for (const [name, size] of [
 
     await page.click(".viewer-arrow.next");
     await page.waitForSelector(".viewer iframe");
-    assert.match(await page.locator(".viewer-bar").innerText(), /^2 из/);
+    assert.match(await page.locator(".viewer-bar").innerText(), /^4 из/);
     await page.keyboard.press("Escape");
     await page.waitForSelector(".viewer", { state: "detached" });
     assert.ok(Math.abs((await settle(page)) - y) < 3, "страница уехала");
@@ -275,6 +277,24 @@ for (const [name, size] of [
     assert.deepEqual(page.errors, []);
     await page.done();
   });
+
+test("В собранном сайте нет того, что решили не публиковать", () => {
+  const files = fs
+    .readdirSync(dist, { recursive: true })
+    .map(String)
+    .filter((f) => /\.(html|js|xml|txt)$/.test(f));
+  assert.ok(files.length > 6);
+  for (const f of files) {
+    const t = fs.readFileSync(path.join(dist, f), "utf8");
+    for (const bad of [/30\+[^<"]{0,12}сценари/, /точк[аи] [АБ][^а-яё]/, /★/, /t\.me\/\+/, /pavel-butuzov-instagram/])
+      assert.doesNotMatch(t, bad, `${f}: ${bad}`);
+    if (f.endsWith(".html")) {
+      const text = t.replace(/<(script|style)[\s\S]*?<\/\1>/g, "").replace(/<[^>]+>/g, " ");
+      assert.doesNotMatch(text, /[–—]/, `${f}: длинное тире`);
+      assert.doesNotMatch(text, /\+7[\s(\d]{9,}/, `${f}: номер телефона`);
+    }
+  }
+});
 
 /** Подпись у курсора видна человеку? */
 const label = (page) =>

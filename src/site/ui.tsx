@@ -57,18 +57,22 @@ export function Img({
   alt,
   className,
   style,
+  eager = false,
 }: {
   src: string;
   alt: string;
   className?: string;
   style?: CSSProperties;
+  /** Картинка видна сразу при открытии: грузим её первой, а не по мере прокрутки */
+  eager?: boolean;
 }) {
   return (
     <img
       src={src}
       alt={alt}
       {...dims(src)}
-      loading="lazy"
+      loading={eager ? "eager" : "lazy"}
+      fetchPriority={eager ? "high" : undefined}
       decoding="async"
       className={className}
       style={style}
@@ -157,6 +161,7 @@ export function Thumb({
   place,
   hint,
   tag,
+  eager,
   className = "",
 }: {
   video: Video;
@@ -167,6 +172,7 @@ export function Thumb({
   hint?: string;
   /** Метка в углу обложки: «До», «После» */
   tag?: string;
+  eager?: boolean;
   className?: string;
 }) {
   const open = useViewer();
@@ -185,7 +191,7 @@ export function Thumb({
       onClick={() => open(slides, slides.indexOf(video), place)}
       aria-label={`Смотреть: ${video.title}`}
     >
-      <Img src={video.poster} alt={video.title} />
+      <Img src={video.poster} alt={video.title} eager={eager} />
       {video.views && (
         <span className="views">
           {video.views}

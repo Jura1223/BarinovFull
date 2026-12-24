@@ -17,6 +17,7 @@ import {
   vorontsov,
   works,
   worksNote,
+  worksStart,
   type MainCase,
   type Person,
   type Project,
@@ -184,13 +185,18 @@ export function Brands() {
 
 /* ---------- Главный кейс и остальные ---------- */
 
-/** Лицо, имя и короткий рассказ. На телефоне фото справа от имени. */
+/** Кто это, результат заголовком и короткий рассказ. На телефоне фото справа от имени. */
 function CaseHead({ c }: { c: MainCase }) {
   return (
     <header className={`case-head ${c.photo ? "" : "no-photo"}`}>
       <div className="case-name">
-        <h3 className="name">{c.name}</h3>
-        <p className="muted">{c.role}</p>
+        <p className="case-who">
+          <b className="name">{c.name}</b>
+          <span className="muted">{c.role}</span>
+        </p>
+        <h3 className="t2">
+          <Accent text={c.title!} part={c.accent!} />
+        </h3>
       </div>
       {c.photo && (
         <div className="case-face">
@@ -205,6 +211,18 @@ function CaseHead({ c }: { c: MainCase }) {
         </div>
       )}
     </header>
+  );
+}
+
+/** Главная часть заголовка оранжевым, цифры не отрываются от слов при переносе */
+function Accent({ text, part }: { text: string; part: string }) {
+  const [a, b] = text.split(part);
+  return (
+    <>
+      {a}
+      <span>{part.replaceAll(" ", "\u00a0")}</span>
+      {b}
+    </>
   );
 }
 
@@ -282,6 +300,13 @@ function CaseMore({
         <Icon name="chevron" />
       </summary>
       <div className="case-more-body">
+        {c.more && (
+          <div className="story">
+            {c.more.map((t) => (
+              <p key={t}>{t}</p>
+            ))}
+          </div>
+        )}
         {c.before && c.result && <BeforeAfter c={c} />}
         <Done c={c} />
         {children}
@@ -409,7 +434,6 @@ export function Flagship() {
   const v = vorontsov;
   const reviews = [v.review!, ...(v.caseVideo ? [v.caseVideo] : [])];
   const reels = [v.before15, ...v.videos!];
-  const [from, to] = v.title!.split("730 тыс.");
   return (
     <section id="cases" className="block flagship">
       <article id={v.id} className="rail">
@@ -422,11 +446,11 @@ export function Flagship() {
             </span>
           </p>
           <h2 className="t1 rv">
-            {from}
-            <span>730&nbsp;тыс.</span>
-            {to}
+            <Accent text={v.title!} part="730 тыс." />
           </h2>
         </header>
+
+        <Tiles c={v} className="lead-first" />
 
         <div className="flag-top">
           <Growth />
@@ -446,7 +470,6 @@ export function Flagship() {
             ))}
           </div>
         </div>
-        <Tiles c={v} className="lead-first" />
 
         <div className="flag-story">
           {v.story!.map((t) => (
@@ -471,7 +494,7 @@ export function Flagship() {
           ))}
         </Slider>
 
-        <CaseMore c={v}>
+        <CaseMore c={v} label="Как развивали блог и продажи">
           <figure className="proof-shot">
             <Shot
               src="/images/cases/vorontsov-now.webp"
@@ -505,7 +528,7 @@ export function MoreCases() {
 
         <article id={g.id} className="case">
           <CaseHead c={g} />
-          <Tiles c={g} className="three" />
+          <Tiles c={g} className="duo" />
           <Slider>
             {g.shots.map((x, i) =>
               x.file ? (
@@ -526,32 +549,24 @@ export function MoreCases() {
         <article id={b.id} className="case">
           <CaseHead c={b} />
           <div className="money rv">
-            <div
-              className="price"
-              role="group"
-              aria-label={`Стоимость консультации выросла с ${b.from} до ${b.to}`}
-            >
-              <div className="card">
-                <small>Консультация стоила</small>
-                <b className="num">{b.from}</b>
-              </div>
-              <span className="ba-arrow" aria-hidden>
-                <Icon name="right" />
-              </span>
-              <div className="card now">
-                <small>Теперь стоит, {b.growth}</small>
-                <b className="num">{b.to}</b>
-              </div>
+            <p>Пока мы работали над блогом, Паша поднял стоимость часа консультации</p>
+            <div className="card">
+              <small>Было</small>
+              <b className="num">{b.from}</b>
             </div>
-            <div className="card gain">
-              <b className="num">{b.subs}</b>
-              <span>подписчиков за месяц</span>
+            <span className="ba-arrow" aria-hidden>
+              <Icon name="right" />
+            </span>
+            <div className="card now">
+              <small>Стало</small>
+              <b className="num">{b.to}</b>
             </div>
+            <b className="num plus75">{b.growth}</b>
           </div>
           <div className="case-b-media">
             <figure className="proof-shot">
               <Shot
-                src="/images/cases/pavel-butuzov-instagram.webp"
+                src="/images/cases/pavel-butuzov-profile.webp"
                 alt="Instagram Павла Бутузова: 148 тысяч подписчиков, подписан arsenmarkaryan"
                 ratio="1200/984"
               />
@@ -567,8 +582,12 @@ export function MoreCases() {
               </figure>
             ))}
             {b.videos!.map((x) => (
-              <figure key={x.title}>
+              <figure key={x.title} className="said-video">
                 <Thumb video={x} list={b.videos} place="case_butuzov" className="tall" />
+                <figcaption>
+                  <b>«Почему тебе плохо, если всё хорошо?»</b>
+                  <span>899 тысяч просмотров</span>
+                </figcaption>
               </figure>
             ))}
           </div>
@@ -579,7 +598,6 @@ export function MoreCases() {
           <CaseHead c={d} />
           <div className="case-pair">
             <div className="stack">
-              <Tiles c={d} />
               <Img src={d.profile.src} alt={d.profile.alt} className="profile" />
             </div>
             <div className="card said">
@@ -703,11 +721,13 @@ function ProjectCard({ p, full = false }: { p: Project; full?: boolean }) {
         <p className="muted">
           {p.role}. {p.kind}
         </p>
-        <ul className="ticks">
-          {p.points.map((x) => (
-            <li key={x}>{x}</li>
-          ))}
-        </ul>
+        {p.points.length > 0 && (
+          <ul className="ticks">
+            {p.points.map((x) => (
+              <li key={x}>{x}</li>
+            ))}
+          </ul>
+        )}
         {p.quote && <blockquote>«{p.quote}»</blockquote>}
         {p.voice && <VoicePlayer voice={p.voice} name={p.name} />}
         {[p.stat, p.stat2].map(
@@ -885,7 +905,7 @@ function useSeen(goal: string) {
 /* ---------- Примеры работ: монтажная лента ---------- */
 
 export function Works() {
-  const { ref, active, go } = useStrip(1);
+  const { ref, active, go } = useStrip(worksStart);
   const seen = useSeen("works_view");
   const note = worksNote.replace("напишите мне в Telegram.", "");
   return (
@@ -901,7 +921,7 @@ export function Works() {
               video={v}
               list={works}
               place="works"
-              hint={i === 1 ? "Нажмите, чтобы посмотреть" : undefined}
+              hint={i === worksStart ? "Нажмите, чтобы посмотреть" : undefined}
               className={`${i === active ? "active" : ""} ${v.ratio === "16/9" ? "wide" : ""}`}
             />
           ))}
