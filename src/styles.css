@@ -706,9 +706,18 @@ main > .services:last-child { margin-bottom: clamp(24px, 4vw, 56px); }
   .for-whom { gap: 16px; }
   .pairs .sheet { grid-template-columns: 1fr 1fr; }
   .case-links { grid-template-columns: 1fr 1fr; gap: 16px; }
+  .next-links { grid-template-columns: 1fr 1fr; }
+}
+@media (min-width: 760px) and (max-width: 999px) {
+  /* Планшет: на три узкие колонки места не хватает */
+  .case-links:has(> :nth-child(3):last-child) { grid-template-columns: minmax(0, 1fr); }
+  .with-works > .rail { grid-template-columns: minmax(0, 1fr); }
+  .side-works { max-width: 620px; }
+  .side-works .views i, .range .views i { display: none; }
+}
+@media (min-width: 1000px) {
   .case-links:has(> :nth-child(3):last-child) { grid-template-columns: repeat(3, 1fr); }
   .case-links:has(> :nth-child(3):last-child) a { align-items: start; }
-  .next-links { grid-template-columns: 1fr 1fr; }
 }
 @media (min-width: 1000px) { .two { grid-template-columns: 5fr 7fr; gap: 64px; } .includes { grid-template-columns: repeat(3, 1fr); } .includes:has(> :nth-child(8)) { grid-template-columns: repeat(4, 1fr); } }
 
