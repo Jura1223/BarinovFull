@@ -11,7 +11,14 @@ import { preview } from "vite";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const dist = path.join(root, "dist");
-const PAGES = ["", "prodyusirovanie/", "kontent-strategiya/", "scenarii-i-montazh/", "cases/igor-vorontsov/", "about/"];
+const PAGES = [
+  "",
+  "prodyusirovanie/",
+  "kontent-strategiya/",
+  "scenarii-i-montazh/",
+  "cases/igor-vorontsov/",
+  "about/",
+];
 const PHONE = { width: 390, height: 844 };
 const DESK = { width: 1366, height: 768 };
 
@@ -286,7 +293,13 @@ test("В собранном сайте нет того, что решили не
   assert.ok(files.length > 6);
   for (const f of files) {
     const t = fs.readFileSync(path.join(dist, f), "utf8");
-    for (const bad of [/30\+[^<"]{0,12}сценари/, /точк[аи] [АБ][^а-яё]/, /★/, /t\.me\/\+/, /pavel-butuzov-instagram/])
+    for (const bad of [
+      /30\+[^<"]{0,12}сценари/,
+      /точк[аи] [АБ][^а-яё]/,
+      /★/,
+      /t\.me\/\+/,
+      /pavel-butuzov-instagram/,
+    ])
       assert.doesNotMatch(t, bad, `${f}: ${bad}`);
     if (f.endsWith(".html")) {
       const text = t.replace(/<(script|style)[\s\S]*?<\/\1>/g, "").replace(/<[^>]+>/g, " ");
