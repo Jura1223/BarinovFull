@@ -55,7 +55,7 @@ function Side({ page: p }: { page: ServicePage }) {
   if (s.type === "photo")
     return (
       <figure className="side-photo">
-        <Img src={s.src} alt={s.alt} style={{ aspectRatio: s.ratio } as CSSProperties} />
+        <Img src={s.src} alt={s.alt} style={{ aspectRatio: s.ratio } as CSSProperties} eager />
         <figcaption>{s.caption}</figcaption>
       </figure>
     );
@@ -63,14 +63,14 @@ function Side({ page: p }: { page: ServicePage }) {
     return (
       <div className="side-works">
         {s.videos.map((v) => (
-          <Thumb key={v.title} video={v} list={s.videos} place={p.goal} />
+          <Thumb key={v.title} video={v} list={s.videos} place={p.goal} eager />
         ))}
       </div>
     );
   return (
     <figure className="card side-voice">
       <figcaption>
-        <Img src={s.photo} alt={`${s.name}, ${s.role}`} />
+        <Img src={s.photo} alt={`${s.name}, ${s.role}`} eager />
         <span>
           <b className="name">{s.name}</b>
           <span className="muted">{s.role}</span>
@@ -133,7 +133,18 @@ function ServiceView({ page: p }: { page: ServicePage }) {
         </div>
       </section>
 
-      {p.showWorks && <Works />}
+      {p.forWhom && (
+        <section className="block">
+          <div className="rail for-whom">
+            {p.forWhom.map((w) => (
+              <div key={w.t} className="card">
+                <h2 className="t2">{w.t}</h2>
+                <p className="lead">{w.d}</p>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
 
       {p.range && (
         <section className="block">
@@ -198,6 +209,8 @@ function ServiceView({ page: p }: { page: ServicePage }) {
           {p.ways && <Ways />}
         </div>
       </section>
+
+      {p.showWorks && <Works />}
 
       {p.demo && (
         <section className="block">
@@ -264,7 +277,11 @@ function About() {
           <div>
             <BackHome />
             <h1 className="t0">{a.h1}</h1>
-            <p className="lead">{a.lead}</p>
+            {a.lead.map((t) => (
+              <p key={t} className="lead">
+                {t}
+              </p>
+            ))}
             <TgButton goal="tg_about" draft={drafts.project}>
               Познакомиться в Telegram
             </TgButton>
