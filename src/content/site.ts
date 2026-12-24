@@ -381,7 +381,7 @@ export const vorontsov: MainCase & { before15: Video } = {
       value: "Около 1 млн",
       label: "подписчиков сейчас суммарно: Instagram*, TikTok, YouTube, VK и Telegram",
     },
-    { value: "9+", label: "совместных роликов с блогерами-миллионниками" },
+    { value: "9+", label: "блогеров-миллионников снялись с Игорем в совместных роликах" },
   ],
   review: {
     own: "vorontsov-otzyv.mp4",
