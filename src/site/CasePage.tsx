@@ -2,8 +2,8 @@ import type { CSSProperties } from "react";
 import { vorontsov, type Video } from "@/content/site";
 import { vorontsovPage as p } from "@/content/cases";
 import { href } from "@/lib/paths";
-import { BackHome, Frame } from "./Frame";
-import { Growth, Slider } from "./sections";
+import { Frame } from "./Frame";
+import { Growth, MyWords, Slider } from "./sections";
 import { Icon, Img, Shot, TgButton, Thumb } from "./ui";
 
 /** Отдельная страница кейса. Главная остаётся самостоятельной, здесь та же история подробнее. */
@@ -15,7 +15,6 @@ export function CasePage() {
       <section className="page-head with-photo case-page-head">
         <div className="rail">
           <div>
-            <BackHome />
             <h1 className="t0">{p.h1}</h1>
             <p className="lead">{p.lead}</p>
             <TgButton goal="tg_case" detail={p.slug} draft={p.draft}>
@@ -62,11 +61,7 @@ export function CasePage() {
 
         <section className="case-part">
           <h2 className="t2">{p.saw.title}</h2>
-          <div className="prose">
-            {p.saw.text.map((t) => (
-              <p key={t}>{t}</p>
-            ))}
-          </div>
+          <MyWords text={p.saw.text} />
         </section>
 
         <section>

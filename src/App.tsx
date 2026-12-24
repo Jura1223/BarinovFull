@@ -125,7 +125,6 @@ function ServiceView({ page: p }: { page: ServicePage }) {
       <section className={`page-head with-${p.side.type}`}>
         <div className="rail">
           <div>
-            <BackHome />
             <h1 className="t0">{p.h1}</h1>
             <p className="lead">{p.lead}</p>
             <TgButton goal="tg_service" detail={p.goal} draft={p.draft}>
@@ -214,6 +213,7 @@ function ServiceView({ page: p }: { page: ServicePage }) {
       </section>
 
       {p.showWorks && <Works />}
+      {p.backstage && <Backstage only={p.backstage} />}
 
       {p.demo && (
         <section className="block">
@@ -278,7 +278,6 @@ function About() {
       <section className="page-head with-me">
         <div className="rail">
           <div>
-            <BackHome />
             <h1 className="t0">{a.h1}</h1>
             {a.lead.map((t) => (
               <p key={t} className="lead">

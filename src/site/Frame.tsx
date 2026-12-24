@@ -107,10 +107,18 @@ function Header({ slug }: { slug: string }) {
   return (
     <header className={`header ${solid || open ? "solid" : ""}`}>
       <div className="rail header-row">
-        <a href={href("/")} className="logo" aria-label="Юра Баринов Контент-продюсер, на главную">
-          Юра Баринов
-          <small>Контент-продюсер</small>
-        </a>
+        {slug ? (
+          <BackHome className="logo logo-back" header />
+        ) : (
+          <a
+            href={href("/")}
+            className="logo"
+            aria-label="Юра Баринов Контент-продюсер, на главную"
+          >
+            Юра Баринов
+            <small>Контент-продюсер</small>
+          </a>
+        )}
         <nav className="nav" aria-label="Разделы сайта">
           {nav.map((n) => (
             <a
@@ -294,18 +302,19 @@ function CursorLabel() {
 /** Возврат на главную. Если человек пришёл с неё, возвращаем ровно туда, где он был. */
 export function BackHome({
   className = "back",
-  short = false,
+  header = false,
 }: {
   className?: string;
-  short?: boolean;
+  /** Кнопка в шапке: стоит на месте имени и видна при прокрутке */
+  header?: boolean;
 }) {
   return (
     <a
       className={className}
       href={href("/")}
       onClick={(e) => {
-        if (e.ctrlKey || e.metaKey || e.shiftKey || !document.referrer || history.length < 2)
-          return;
+        // После перехода к якорю внутри страницы «назад» вернул бы не на главную
+        if (e.ctrlKey || e.metaKey || e.shiftKey || !document.referrer || location.hash) return;
         const from = new URL(document.referrer);
         if (
           from.origin !== location.origin ||
@@ -317,7 +326,14 @@ export function BackHome({
       }}
     >
       <Icon name="left" />
-      <span>{short ? "На главную" : "Вернуться на главную"}</span>
+      {header ? (
+        <span>
+          На главную
+          <small>Юра Баринов</small>
+        </span>
+      ) : (
+        <span>Вернуться на главную</span>
+      )}
     </a>
   );
 }

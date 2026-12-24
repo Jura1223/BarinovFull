@@ -68,7 +68,9 @@ export function Hero() {
           </p>
           <h1 className="t0">
             {hero.title.map((l) => (
-              <span key={l}>{l} </span>
+              <span key={l} className={l === hero.accent ? "accent" : undefined}>
+                {l}{" "}
+              </span>
             ))}
           </h1>
           <p className="hero-sub">{hero.sub}</p>

@@ -94,6 +94,8 @@ export type ServicePage = {
     | { type: "works"; videos: Video[] };
   /** Большая лента работ после описания услуги */
   showWorks?: boolean;
+  /** Живые фото с работы: номера из backstage в site.ts */
+  backstage?: number[];
   range?: { title: string; items: { t: string; d: string; video: Video }[] };
   /** Для кого услуга: две ситуации сразу под заголовком */
   forWhom?: { t: string; d: string }[];
@@ -139,6 +141,7 @@ export const servicePages: ServicePage[] = [
       ratio: "768/1238",
       caption: "Снимаем рилсы вместе",
     },
+    backstage: [1, 2],
     forWhom: [
       {
         t: "Если вы эксперт",

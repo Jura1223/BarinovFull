@@ -374,11 +374,98 @@ test("Отзывы: стрелки листают, скриншот увелич
   const box = page.locator("#reviews");
   await box.evaluate((e) => e.scrollIntoView({ behavior: "instant" }));
   const strip = box.locator(".review-strip");
-  await box.locator(".arrows button").last().click();
+  await box.locator('button[aria-label="Отзывы: вперёд"]').click();
   await page.waitForTimeout(800);
   assert.ok((await strip.evaluate((e) => e.scrollLeft)) > 40, "лента не сдвинулась");
   await page.locator(".kwork button").first().click();
   await page.waitForSelector(".viewer img");
+  await page.done();
+});
+
+test("Ленты: после перетаскивания мышью едут плавно, без скачков", async () => {
+  const page = await open("", { size: { width: 690, height: 900 } });
+  for (const sel of [
+    ".review-strip",
+    ".kwork-strip",
+    "#vorontsov .strip",
+    "#gogunsky .strip",
+    ".film",
+  ])
+    for (const dir of [-1, 1]) {
+      const el = page.locator(sel).first();
+      await el.evaluate((e) => {
+        e.scrollIntoView({ block: "center", behavior: "instant" });
+        e.scrollLeft = (e.scrollWidth - e.clientWidth) / 2;
+      });
+      await settle(page);
+      await page.waitForTimeout(200);
+      const b = await el.boundingBox();
+      await page.mouse.move(345, b.y + b.height / 2);
+      await page.mouse.down();
+      for (let i = 1; i <= 8; i++) {
+        await page.mouse.move(345 + dir * i * 13, b.y + b.height / 2);
+        await page.waitForTimeout(16);
+      }
+      await page.mouse.up();
+      const xs = await el.evaluate(async (e) => {
+        const out = [e.scrollLeft];
+        for (const t0 = performance.now(); performance.now() - t0 < 900;) {
+          await new Promise((r) => requestAnimationFrame(r));
+          out.push(e.scrollLeft);
+        }
+        return out;
+      });
+      const steps = xs.slice(1).map((x, i) => x - xs[i]);
+      const where = `${sel}, направление ${dir}`;
+      const jump = Math.max(...steps.map(Math.abs));
+      assert.ok(jump < 90, `${where}: скачок ${jump.toFixed(0)}px за кадр`);
+      const back = steps.some((x) => x > 1) && steps.some((x) => x < -1);
+      assert.ok(!back, `${where}: лента дёргается туда и обратно`);
+      assert.equal(await page.locator(".viewer").count(), 0, `${where}: открылся просмотр`);
+    }
+  await page.done();
+});
+
+test("Отзывы Kwork листаются кнопкой на телефоне и на компьютере", async () => {
+  for (const size of [PHONE, DESK, { width: 1920, height: 1080 }]) {
+    const page = await open("", { size });
+    const next = page.locator('button[aria-label="Отзывы на Kwork: вперёд"]');
+    await next.scrollIntoViewIfNeeded();
+    await next.click();
+    await page.waitForTimeout(900);
+    const x = await page.locator(".kwork-strip").evaluate((e) => e.scrollLeft);
+    assert.ok(x > 60, `${size.width}: лента не сдвинулась`);
+    await page.done();
+  }
+});
+
+test("Кнопка «На главную» всегда в шапке и возвращает на то же место", async () => {
+  for (const size of [PHONE, DESK]) {
+    const page = await open("", { size });
+    const link = page.locator("a.case-link");
+    await link.evaluate((e) => e.scrollIntoView({ block: "center", behavior: "instant" }));
+    const y = await settle(page);
+    await link.click();
+    await page.waitForURL(/igor-vorontsov/);
+    await page.evaluate(() => scrollTo({ top: 3000, behavior: "instant" }));
+    await settle(page);
+    const back = page.locator(".header .logo-back");
+    assert.ok(await back.isVisible());
+    assert.ok((await back.boundingBox()).y >= 0, "кнопка уехала вместе со страницей");
+    await back.click();
+    await page.waitForURL(url);
+    await page.waitForTimeout(500);
+    assert.ok(Math.abs((await settle(page)) - y) < 60, `${size.width}: вернулись в другое место`);
+    await page.done();
+  }
+});
+
+test("Все люди на главной видны сразу, без раскрытия", async () => {
+  const page = await open("", { size: PHONE });
+  assert.equal(await page.locator("#clients .person").count(), 23);
+  assert.equal(await page.locator("#clients details").count(), 0);
+  for (const name of ["Сурдин", "Плужникова", "Казанцева"])
+    assert.ok(await page.locator("#clients .folk .person", { hasText: name }).isVisible());
   await page.done();
 });
 

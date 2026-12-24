@@ -62,9 +62,8 @@ function PersonCard({ p, shot = false }: { p: Person; shot?: boolean }) {
   );
 }
 
-/** Пять главных имён сразу, остальные раскрываются. */
+/** Все, с кем работал, видны сразу: пять крупно, остальные сеткой помельче. */
 export function Clients() {
-  const rest = alsoWorked.people;
   return (
     <section id="clients" className="block clients">
       <div className="rail">
@@ -76,36 +75,13 @@ export function Clients() {
             </li>
           ))}
         </ul>
-        <details
-          className="folk"
-          onToggle={(e) => e.currentTarget.open && track("clients_expand", undefined, "c")}
-        >
-          <summary>
-            <span className="faces" aria-hidden>
-              {rest.slice(0, 5).map((p) => (
-                <Img key={p.name} src={p.photo!} alt="" style={{ objectPosition: p.pos }} />
-              ))}
-            </span>
-            <span className="folk-text">
-              <b>И ещё {rest.length} человек</b>
-              <span>
-                {rest
-                  .slice(0, 4)
-                  .map((p) => p.name)
-                  .join(", ")}{" "}
-                и другие
-              </span>
-            </span>
-            <i className="plus" aria-hidden />
-          </summary>
-          <ul>
-            {rest.map((p) => (
-              <li key={p.name}>
-                <PersonCard p={p} />
-              </li>
-            ))}
-          </ul>
-        </details>
+        <ul className="folk">
+          {alsoWorked.people.map((p) => (
+            <li key={p.name}>
+              <PersonCard p={p} />
+            </li>
+          ))}
+        </ul>
         <Brands />
       </div>
     </section>
@@ -399,6 +375,26 @@ export function Growth() {
   );
 }
 
+/** Мысли Юры от первого лица: цитата с его лицом, чтобы было ясно, кто говорит. */
+export function MyWords({ text }: { text: string[] }) {
+  return (
+    <figure className="card my-words">
+      <figcaption>
+        <Img src="/images/site/portrait-circle.webp" alt="" />
+        <span>
+          <b className="name">Юра Баринов</b>
+          <span className="muted">Контент-продюсер</span>
+        </span>
+      </figcaption>
+      <blockquote>
+        {text.map((t) => (
+          <p key={t}>{t}</p>
+        ))}
+      </blockquote>
+    </figure>
+  );
+}
+
 /** Ряд роликов. На узком экране листается пальцем или мышью, полоска показывает, сколько впереди. */
 export function Slider({ children }: { children: ReactNode }) {
   const { ref } = useStrip();
@@ -471,11 +467,7 @@ export function Flagship() {
           </div>
         </div>
 
-        <div className="flag-story">
-          {v.story!.map((t) => (
-            <p key={t}>{t}</p>
-          ))}
-        </div>
+        <MyWords text={v.story!} />
 
         <h3 className="t2 flag-sub rv">Как изменились ролики</h3>
         <p className="muted flag-note">
@@ -820,8 +812,41 @@ function useStrip(startAt = 0) {
     let from = 0;
     let left = 0;
     let moved = 0;
+    let speed = 0;
+    let last = { x: 0, t: 0 };
+    let glide = 0;
+    /**
+     * Мышь отпустили: лента плавно докатывается сама. Если она магнитится, то ровно до карточки.
+     * Магнит CSS всё это время выключен (.drag), иначе браузер переставляет ленту рывком.
+     */
+    const settle = () => {
+      const max = el.scrollWidth - el.clientWidth;
+      let to = Math.min(max, Math.max(0, el.scrollLeft + speed * 260));
+      if (getComputedStyle(el).getPropertyValue("--magnet")) {
+        const at = kids().map((k) => Math.min(max, Math.max(0, mid(k) - el.clientWidth / 2)));
+        to = at.reduce((a, b) => (Math.abs(b - to) < Math.abs(a - to) ? b : a));
+      }
+      const start = el.scrollLeft;
+      const calm = !document.documentElement.classList.contains("fx");
+      const t0 = performance.now();
+      const step = (t: number) => {
+        const k = calm ? 1 : Math.min(1, Math.max(0, (t - t0) / 520));
+        el.scrollLeft = start + (to - start) * (1 - (1 - k) ** 3);
+        if (k < 1) glide = requestAnimationFrame(step);
+        else stop();
+      };
+      glide = requestAnimationFrame(step);
+    };
+    const stop = () => {
+      cancelAnimationFrame(glide);
+      glide = 0;
+      el.classList.remove("drag");
+    };
     const down = (e: PointerEvent) => {
+      if (glide) stop();
       if (e.pointerType !== "mouse" || e.button) return;
+      speed = 0;
+      last = { x: e.clientX, t: e.timeStamp };
       from = e.clientX;
       left = el.scrollLeft;
       moved = 0;
@@ -833,15 +858,25 @@ function useStrip(startAt = 0) {
     const move = (e: PointerEvent) => {
       moved = Math.abs(e.clientX - from);
       if (moved > 5) el.classList.add("drag");
+      const dt = e.timeStamp - last.t;
+      if (dt > 0) speed = 0.7 * ((last.x - e.clientX) / dt) + 0.3 * speed;
+      last = { x: e.clientX, t: e.timeStamp };
       el.scrollLeft = left - (e.clientX - from);
     };
-    const up = () => {
+    const free = () => {
       removeEventListener("pointermove", move);
       removeEventListener("pointerup", up);
       removeEventListener("pointercancel", up);
       removeEventListener("blur", up);
-      el.classList.remove("drag");
     };
+    const up = (e: Event) => {
+      free();
+      if (!el.classList.contains("drag")) return;
+      // Подержали на месте и отпустили: катиться некуда
+      if (e.timeStamp - last.t > 80) speed = 0;
+      settle();
+    };
+    const wheel = () => glide && stop();
     const noDrag = (e: DragEvent) => e.preventDefault();
     const click = (e: MouseEvent) => {
       if (moved > 5) {
@@ -851,15 +886,18 @@ function useStrip(startAt = 0) {
       moved = 0;
     };
     el.addEventListener("pointerdown", down);
+    el.addEventListener("wheel", wheel, { passive: true });
     el.addEventListener("click", click, true);
     el.addEventListener("dragstart", noDrag);
     return () => {
       cancelAnimationFrame(raf);
       el.removeEventListener("scroll", on);
       el.removeEventListener("pointerdown", down);
+      el.removeEventListener("wheel", wheel);
       el.removeEventListener("click", click, true);
       el.removeEventListener("dragstart", noDrag);
-      up();
+      free();
+      stop();
     };
   }, [startAt]);
 
@@ -993,6 +1031,7 @@ function ReviewCard({ r }: { r: Review }) {
 
 export function Reviews() {
   const { ref, go } = useStrip();
+  const kwork = useStrip();
   const seen = useSeen("reviews_view");
   return (
     <section id="reviews" className="block reviews" ref={seen}>
@@ -1009,21 +1048,31 @@ export function Reviews() {
         <Arrows go={go} what="Отзывы" />
         <StripBar />
       </div>
-      <div className="rail kwork">
-        <h3 className="t2 rv">И ещё 1800+ отзывов на Kwork</h3>
-        <ul>
-          {kworkReviews.map((r) => (
-            <li key={r.src} className={isTall(r.src) ? "long" : ""}>
-              <Shot
-                src={r.src}
-                alt={r.alt}
-                ratio={ratioOf(r.src)}
-                list={kworkShots}
-                place="kwork"
-              />
-            </li>
-          ))}
-        </ul>
+      <div className="kwork">
+        <h3 className="t2 rail rv">И ещё 1800+ отзывов на Kwork</h3>
+        <div className="strip-wrap">
+          <div
+            className="kwork-strip"
+            ref={kwork.ref}
+            tabIndex={0}
+            role="group"
+            aria-label="Отзывы на Kwork"
+          >
+            {kworkReviews.map((r) => (
+              <div key={r.src} className={isTall(r.src) ? "long" : ""}>
+                <Shot
+                  src={r.src}
+                  alt={r.alt}
+                  ratio={ratioOf(r.src)}
+                  list={kworkShots}
+                  place="kwork"
+                />
+              </div>
+            ))}
+          </div>
+          <Arrows go={kwork.go} what="Отзывы на Kwork" />
+          <StripBar />
+        </div>
       </div>
       {settings.telegramReviewsUrl && (
         <p className="rail more-reviews">
@@ -1064,7 +1113,7 @@ export function Backstage({ only }: { only?: number[] }) {
     <section className="block shots">
       <div className="rail">
         <h2 className="t1 rv">{backstage.title}</h2>
-        <ul className="backstage">
+        <ul className={`backstage ${only ? "in-row" : ""}`}>
           {items.map((x) => (
             <li key={x.src} style={{ "--ar": x.ratio } as CSSProperties}>
               <Shot src={x.src} alt={x.alt} ratio={x.ratio} />

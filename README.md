@@ -10,7 +10,7 @@ React + Vite. При сборке каждая страница превраща
 | Страницы услуг и «Обо мне и проектах» | `src/content/pages.ts` |
 | Метрика, коды Вебмастера и Search Console, ссылка на отзывы | `src/content/settings.ts` |
 | Цвета, шрифты, отступы | `src/styles.css` (на Apple системный SF Pro, на остальных Inter из `public/fonts`, лицензия OFL) |
-| Люди в карусели и их скриншоты | `alsoWorked` в `src/content/site.ts`, картинки в `public/images/people` и `public/images/profiles` |
+| Люди под первым рядом и в карусели и их скриншоты | `alsoWorked` в `src/content/site.ts`, картинки в `public/images/people` и `public/images/profiles` |
 | Блоки страницы | `src/site/` |
 
 После изменения текстов обнови дату `contentUpdated` в `settings.ts`: она попадает в `sitemap.xml`.
