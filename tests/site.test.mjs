@@ -506,6 +506,7 @@ for (const [name, size] of [
         hidden: [...document.querySelectorAll("[data-fly]")]
           .filter(shown)
           .map((e) => e.outerHTML.slice(0, 90)),
+        dim: document.querySelectorAll(".dim .w:not(.lit)").length,
         num: document.querySelector(".col.to .num").textContent,
         gap: Math.abs(
           document.querySelector(".col.to i").getBoundingClientRect().bottom -
@@ -514,6 +515,7 @@ for (const [name, size] of [
       };
     });
     assert.deepEqual(end.hidden, [], "карточки остались невидимыми");
+    assert.equal(end.dim, 0, "цитата осталась тусклой");
     assert.equal(end.num, "730+ тыс.");
     assert.ok(end.gap < 2, `столбец не стоит на нуле: ${end.gap}px`);
     assert.deepEqual(page.errors, []);
@@ -525,7 +527,7 @@ test("Уменьшить движение: ничего не прячется и
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.reload();
   await page.waitForTimeout(500);
-  assert.equal(await page.locator("[data-fly], .sparks.on, .loop").count(), 0);
+  assert.equal(await page.locator("[data-fly], .sparks.on, .dim, .loop").count(), 0);
   assert.equal(await page.locator(".col.to .num").textContent(), "730+ тыс.");
   await page.done();
 });
@@ -553,6 +555,10 @@ test("Шапка: кнопка «Обсудить проект», меню не 
           .map((x) => ({ c: x.c, left: x.l.left, right: x.l.right, w: x.l.width })),
       );
       boxes.slice(1).forEach((b, i) => assert.ok(b.left >= boxes[i].right, `${width}: наезжает`));
+      assert.ok(
+        await page.locator(".header-cta .icon").isVisible(),
+        `${width}: нет значка Telegram`,
+      );
       const burger = boxes.find((b) => b.c === "burger");
       if (burger) assert.ok(burger.w >= 40, `${width}: меню ${burger.w}px`);
       assert.ok(boxes.at(-1).right <= width, `${width}: вылезает`);

@@ -131,7 +131,7 @@ function Header({ slug }: { slug: string }) {
           ))}
         </nav>
         <TgButton goal="tg_header" draft={drafts.project} kind="ghost" className="header-cta">
-          Обсудить проект
+          Обсудить<span className="cta-more"> проект</span>
         </TgButton>
         <button
           ref={burger}

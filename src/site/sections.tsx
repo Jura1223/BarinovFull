@@ -426,7 +426,13 @@ export function MyWords({ text }: { text: string[] }) {
       </figcaption>
       <blockquote>
         {text.map((t) => (
-          <p key={t}>{t}</p>
+          <p key={t}>
+            {t.split(" ").map((w, i) => (
+              <span key={i} className="w">
+                {i ? ` ${w}` : w}
+              </span>
+            ))}
+          </p>
         ))}
       </blockquote>
     </figure>
