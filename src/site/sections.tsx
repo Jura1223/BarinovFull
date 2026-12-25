@@ -1,4 +1,11 @@
-import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import {
+  useEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+  type ReactNode,
+  type RefObject,
+} from "react";
 import {
   alsoWorked,
   backstage,
@@ -27,6 +34,7 @@ import {
 } from "@/content/site";
 import { settings } from "@/content/settings";
 import { track } from "@/lib/analytics";
+import { fxOn, onScroll } from "@/lib/fx";
 import { href, tg } from "@/lib/paths";
 import type { Slide } from "./Viewer";
 import { dims, Icon, Img, Out, Shot, Thumb, VoicePlayer } from "./ui";
@@ -311,23 +319,47 @@ const proofThumbs = [
 
 /** Рост подписчиков: обычный столбчатый график со шкалой. Известны две точки, поэтому и столбцов два. */
 export function Growth() {
-  const box = useRef<HTMLDivElement>(null);
+  const col = useRef<HTMLDivElement>(null);
+  const num = useRef<HTMLElement>(null);
+  // Столбец растёт вместе с прокруткой и обратно уже не опускается
   useEffect(() => {
-    const el = box.current!;
-    const io = new IntersectionObserver(
-      ([e]) => {
-        if (!e.isIntersecting) return;
-        io.disconnect();
-        el.classList.add("in");
-      },
-      { threshold: 0.35 },
-    );
-    io.observe(el);
-    return () => io.disconnect();
+    if (!fxOn()) return;
+    const el = col.current!;
+    const label = num.current!;
+    const plot = el.parentElement!;
+    const full = label.textContent!;
+    let now = 0;
+    let goal = 0;
+    let raf = 0;
+    const paint = () => {
+      raf = 0;
+      now += (goal - now) * 0.12;
+      if (goal - now < 0.004) now = goal;
+      el.style.setProperty("--g", String(now));
+      label.textContent = now === 1 ? full : `${Math.round(15 + 715 * now)} тыс.`;
+      if (now === 1) {
+        el.classList.add("grown");
+        off();
+      } else if (now < goal) raf = requestAnimationFrame(paint);
+    };
+    paint();
+    const off = onScroll(() => {
+      const r = plot.getBoundingClientRect();
+      const from = innerHeight * 0.8;
+      const to = innerHeight * 0.3;
+      goal = Math.max(goal, Math.min(1, Math.max(0, (from - r.top) / (from - to))));
+      if (goal > now) raf ||= requestAnimationFrame(paint);
+    });
+    return () => {
+      off();
+      cancelAnimationFrame(raf);
+      label.textContent = full;
+      el.style.removeProperty("--g");
+    };
   }, []);
   const max = 800;
   return (
-    <div className="card growth" ref={box}>
+    <div className="card growth">
       <p className="growth-say">Подписчики в Instagram* за первый год</p>
       <div
         className="chart"
@@ -344,8 +376,10 @@ export function Growth() {
             <b className="num">15 тыс.</b>
             <i />
           </div>
-          <div className="col to" style={{ height: `${(730 / max) * 100}%` }}>
-            <b className="num">730+ тыс.</b>
+          <div className="col to" ref={col} style={{ height: `${(730 / max) * 100}%` }}>
+            <b className="num" ref={num}>
+              730+ тыс.
+            </b>
             <i />
           </div>
         </div>
@@ -388,7 +422,13 @@ export function MyWords({ text }: { text: string[] }) {
       </figcaption>
       <blockquote>
         {text.map((t) => (
-          <p key={t}>{t}</p>
+          <p key={t}>
+            {t.split(" ").map((w, i) => (
+              <span key={i} className="w">
+                {i ? ` ${w}` : w}
+              </span>
+            ))}
+          </p>
         ))}
       </blockquote>
     </figure>
@@ -945,9 +985,23 @@ function useSeen(goal: string) {
 
 /* ---------- Примеры работ: монтажная лента ---------- */
 
+/** Лента на экране, экономия трафика не включена: ролик в центре можно оживить */
+function useLive(ref: RefObject<HTMLElement | null>) {
+  const [live, setLive] = useState(false);
+  useEffect(() => {
+    const net = (navigator as { connection?: { saveData?: boolean } }).connection;
+    if (!fxOn() || net?.saveData) return;
+    const io = new IntersectionObserver(([e]) => setLive(e.isIntersecting), { threshold: 0.5 });
+    io.observe(ref.current!);
+    return () => io.disconnect();
+  }, [ref]);
+  return live;
+}
+
 export function Works() {
   const { ref, active, go } = useStrip(worksStart);
   const seen = useSeen("works_view");
+  const live = useLive(ref);
   const note = worksNote.replace("напишите мне в Telegram.", "");
   return (
     <section id="works" className="block works" ref={seen}>
@@ -962,6 +1016,7 @@ export function Works() {
               video={v}
               list={works}
               place="works"
+              live={live && i === active}
               hint={i === worksStart ? "Нажмите, чтобы посмотреть" : undefined}
               className={`${i === active ? "active" : ""} ${v.ratio === "16/9" ? "wide" : ""}`}
             />

@@ -154,6 +154,29 @@ export const contactLinks = [
 
 /* ---------- Превью видео и скриншоты ---------- */
 
+/** Кусок ролика поверх обложки. Проявляется, когда уже играет; не запустился, значит остаётся обложка. */
+function Loop({ src }: { src: string }) {
+  const ref = useRef<HTMLVideoElement>(null);
+  useEffect(() => {
+    const v = ref.current!;
+    v.muted = true;
+    // Пока ленту крутят, ничего не грузим
+    const t = setTimeout(() => {
+      v.src = src;
+      v.play().then(
+        () => v.classList.add("on"),
+        () => {},
+      );
+    }, 350);
+    return () => {
+      clearTimeout(t);
+      v.removeAttribute("src");
+      v.load();
+    };
+  }, [src]);
+  return <video ref={ref} className="loop" muted loop playsInline preload="none" aria-hidden />;
+}
+
 export function Thumb({
   video,
   list,
@@ -162,6 +185,7 @@ export function Thumb({
   hint,
   tag,
   eager,
+  live,
   className = "",
 }: {
   video: Video;
@@ -173,6 +197,8 @@ export function Thumb({
   /** Метка в углу обложки: «До», «После» */
   tag?: string;
   eager?: boolean;
+  /** Обложка оживает: короткий кусок ролика без звука */
+  live?: boolean;
   className?: string;
 }) {
   const open = useViewer();
@@ -192,6 +218,7 @@ export function Thumb({
       aria-label={`Смотреть: ${video.title}`}
     >
       <Img src={video.poster} alt={video.title} eager={eager} />
+      {live && video.loop && <Loop src={video.loop} />}
       {video.views && (
         <span className="views">
           {video.views}

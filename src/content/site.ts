@@ -13,6 +13,8 @@
 export type Video = {
   file?: string;
   own?: string;
+  /** Короткий кусок без звука: оживляет обложку в «Примерах работ» */
+  loop?: string;
   vk?: string;
   yt?: string;
   poster: string;
@@ -843,12 +845,14 @@ export const works: Video[] = [
   { vk: VK + "39", poster: P + "example10.webp", title: "Самый необычный дом в мире" },
   {
     file: "/video/gogunsky-kuzya.mp4",
+    loop: "/video/loops/kuzya.mp4",
     poster: P + "gogunsky-kuzya.webp",
     title: "Виталий Гогунский: роль Кузи досталась случайно",
     views: "537 тыс.",
   },
   {
     own: "pluzhnikova-boyus-perekachatsya.mp4",
+    loop: "/video/loops/pluzhnikova.mp4",
     vk: VK + "38",
     poster: P + "example9.webp",
     title: "Боюсь перекачаться",
@@ -856,6 +860,7 @@ export const works: Video[] = [
   },
   {
     own: "skidon-analizy.mp4",
+    loop: "/video/loops/skidon.mp4",
     vk: VK + "49",
     poster: "/images/cases/result-vape.webp",
     title: "Сдал анализы, результат удивит. Канал Скидона",

@@ -235,7 +235,8 @@ for (const [name, size] of [
 ])
   test(`Плеер, ${name}: видео грузится только по нажатию, листается, закрывается на том же месте`, async () => {
     const page = await open("", { size });
-    const media = () => page.requests.filter((r) => /\.mp4|vk\.com|youtube/.test(r));
+    const media = () =>
+      page.requests.filter((r) => /\.mp4|vk\.com|youtube/.test(r) && !/\/loops\//.test(r));
     // Хранилище своих копий «недоступно»: следующий ролик должен сам перейти на VK
     await page.route(/\/own-video\//, (r) => r.abort());
     const thumb = page.locator('#works .film button[aria-label*="роль Кузи"]');
@@ -485,5 +486,48 @@ test("Вес: страницы, скрипты и первый экран не �
       performance.getEntriesByType("resource").reduce((s, r) => s + r.encodedBodySize, 0) / 1024,
   );
   assert.ok(kb < 1500, `первая загрузка ${kb.toFixed(0)} КБ`);
+  await page.done();
+});
+
+for (const [name, size] of [
+  ["телефон", PHONE],
+  ["компьютер", DESK],
+])
+  test(`Движение, ${name}: всё прилетело на место, график дорос, цитата загорелась`, async () => {
+    const page = await open("", { size });
+    const end = await page.evaluate(async () => {
+      for (let y = 0; y < document.documentElement.scrollHeight; y += innerHeight * 0.6) {
+        scrollTo({ top: y, behavior: "instant" });
+        await new Promise((r) => setTimeout(r, 90));
+      }
+      await new Promise((r) => setTimeout(r, 2000));
+      const shown = (e) => !e.closest("details:not([open])") && e.getBoundingClientRect().width;
+      return {
+        hidden: [...document.querySelectorAll("[data-fly]")]
+          .filter(shown)
+          .map((e) => e.outerHTML.slice(0, 90)),
+        dim: document.querySelectorAll(".w:not(.lit)").length,
+        num: document.querySelector(".col.to .num").textContent,
+        gap: Math.abs(
+          document.querySelector(".col.to i").getBoundingClientRect().bottom -
+            document.querySelector(".plot").getBoundingClientRect().bottom,
+        ),
+      };
+    });
+    assert.deepEqual(end.hidden, [], "карточки остались невидимыми");
+    assert.equal(end.dim, 0, "цитата осталась тусклой");
+    assert.equal(end.num, "730+ тыс.");
+    assert.ok(end.gap < 2, `столбец не стоит на нуле: ${end.gap}px`);
+    assert.deepEqual(page.errors, []);
+    await page.done();
+  });
+
+test("Уменьшить движение: ничего не прячется и не летает", async () => {
+  const page = await open("");
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.reload();
+  await page.waitForTimeout(500);
+  assert.equal(await page.locator("[data-fly], .dim, .loop").count(), 0);
+  assert.equal(await page.locator(".col.to .num").textContent(), "730+ тыс.");
   await page.done();
 });

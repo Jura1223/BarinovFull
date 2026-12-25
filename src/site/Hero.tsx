@@ -1,5 +1,9 @@
+import type { CSSProperties } from "react";
 import { drafts, hero } from "@/content/site";
 import { Icon, TgButton } from "./ui";
+
+/** Правая половина кольца, снизу вверх */
+const ARC = "M475 946 A436 436 0 0 0 475 74";
 
 export function Hero() {
   return (
@@ -38,6 +42,25 @@ export function Hero() {
               </filter>
             </defs>
             <g mask="url(#behind)" fill="none" stroke="#ff8a3a" strokeLinecap="round">
+              {/* Кольцо разгорается снизу двумя дугами и сходится за головой */}
+              {[1, -1].map((side) => (
+                <g key={side} transform={side < 0 ? "matrix(-1 0 0 1 950 0)" : undefined}>
+                  <path
+                    className="arc glow"
+                    d={ARC}
+                    pathLength="100"
+                    strokeWidth="16"
+                    filter="url(#soft)"
+                  />
+                  <path
+                    className="arc"
+                    d={ARC}
+                    pathLength="100"
+                    strokeWidth="2.4"
+                    stroke="#ffb27a"
+                  />
+                </g>
+              ))}
               <circle
                 className="comet"
                 cx="475"
@@ -67,8 +90,12 @@ export function Hero() {
             {hero.name}, {hero.role}
           </p>
           <h1 className="t0">
-            {hero.title.map((l) => (
-              <span key={l} className={l === hero.accent ? "accent" : undefined}>
+            {hero.title.map((l, i) => (
+              <span
+                key={l}
+                style={{ "--i": i } as CSSProperties}
+                className={l === hero.accent ? "accent" : undefined}
+              >
                 {l}{" "}
               </span>
             ))}
