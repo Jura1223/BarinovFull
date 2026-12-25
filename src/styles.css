@@ -110,9 +110,8 @@ html.viewing, .viewing a, .viewing button { cursor: auto !important; }
 .nav { display: none; gap: 2px; font-size: 1.04rem; font-weight: 500; }
 .nav a { padding: 9px 12px; border-radius: 999px; transition: color 0.2s; }
 .nav a[aria-current] { color: var(--o); }
-.header-cta { min-height: 44px; padding-inline: 15px; font-size: 0.98rem; gap: 8px; background: var(--bg); }
-.only-wide { display: none; }
-.burger { width: 46px; height: 46px; border-radius: 50%; border: 1px solid rgb(255 255 255 / 0.25); display: grid; place-content: center; gap: 7px; }
+.header-cta { flex: none; min-height: 44px; padding-inline: 15px; font-size: 0.98rem; gap: 8px; background: var(--bg); }
+.burger { flex: none; width: 46px; height: 46px; border-radius: 50%; border: 1px solid rgb(255 255 255 / 0.25); display: grid; place-content: center; gap: 7px; }
 .burger i { width: 18px; height: 2px; border-radius: 2px; background: var(--ink); transition: transform 0.25s; }
 .burger[aria-expanded="true"] i:first-child { transform: translateY(4.5px) rotate(45deg); }
 .burger[aria-expanded="true"] i:last-child { transform: translateY(-4.5px) rotate(-45deg); }
@@ -132,8 +131,10 @@ html.viewing, .viewing a, .viewing button { cursor: auto !important; }
   .burger, .menu { display: none; }
   .nav a:hover { color: var(--o); }
 }
-@media (min-width: 1240px) { .only-wide { display: inline; } .nav { gap: 6px; } }
-@media (max-width: 350px) { .header-cta .icon { display: none; } .logo { font-size: 1.05rem; } .logo small { font-size: 0.86rem; } }
+@media (min-width: 1240px) { .nav { gap: 6px; } }
+@media (max-width: 639px) { .header-cta .icon { display: none; } .btn.header-cta { padding-inline: 13px; font-size: 0.9rem; } .header-row { gap: 8px; } }
+@media (max-width: 374px) { .btn.header-cta { padding-inline: 11px; font-size: 0.82rem; } .logo { font-size: 1.05rem; } .logo small { font-size: 0.84rem; } .logo-back { gap: 7px; } }
+@media (max-width: 350px) { .btn.header-cta { padding-inline: 8px; font-size: 0.75rem; white-space: nowrap; } .logo { font-size: 1rem; } .logo small { font-size: 0.8rem; } }
 
 /* ---------- Первый экран ---------- */
 .hero { position: relative; overflow: clip; }
@@ -179,10 +180,6 @@ html.viewing, .viewing a, .viewing button { cursor: auto !important; }
   .facts.static { padding: 18px 22px; }
   .facts.static dt { font-size: 0.88rem; max-width: 7em; }
 }
-
-/* ---------- Появление ---------- */
-.fx .rv { opacity: 0; transform: translateY(26px); transition: opacity 0.7s var(--out), transform 0.9s var(--out); }
-.fx .rv.in { opacity: 1; transform: none; }
 
 /* ---------- С кем я работал ---------- */
 .person { display: flex; flex-direction: column; height: 100%; padding: 8px; border-radius: var(--R); border: 1px solid var(--line); background: var(--bg); transition: border-color 0.25s; }
@@ -762,6 +759,11 @@ main > .services:last-child { margin-bottom: clamp(24px, 4vw, 56px); }
 
 /* ---------- Движение (src/lib/fx.ts). Только при html.fx, без него всё стоит на местах ---------- */
 .fx [data-fly] { opacity: 0; }
+.sparks { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; opacity: 0; transition: opacity 1.6s 0.7s; }
+.sparks.on { opacity: 1; }
+/* Портрет вместе с кольцом чуть поворачивается за курсором */
+.fx .portrait > * { transform: perspective(1100px) translate3d(calc(var(--tx, 0) * 12px), calc(var(--ty, 0) * 7px), 0) rotateY(calc(var(--tx, 0) * 5deg)) rotateX(calc(var(--ty, 0) * -3deg)); }
+.fx .portrait picture { display: block; height: 100%; }
 .arc { opacity: 0; }
 .fx .arc { stroke-dasharray: 50 200; animation: arc 1.5s 0.1s cubic-bezier(0.5, 0, 0.1, 1) both, breathe 6s 1.8s ease-in-out infinite; }
 .fx .arc.glow { --a: 0.5; --b: 0.28; }
@@ -789,10 +791,6 @@ main > .services:last-child { margin-bottom: clamp(24px, 4vw, 56px); }
 /* Столбец дорос до конца: короткая вспышка */
 .fx .col.to.grown i { animation: flare 1.4s ease-out; }
 @keyframes flare { 25% { box-shadow: 0 0 70px rgb(255 106 0 / 0.75); background: #ff8a3a; } }
-
-/* Цитата загорается по словам */
-.fx .dim .w { opacity: 0.28; transition: opacity 0.5s; }
-.fx .dim .w.lit { opacity: 1; }
 
 /* Живая обложка и наклон соседних карточек в монтажной ленте */
 .loop { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity 0.6s; }

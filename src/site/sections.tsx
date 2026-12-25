@@ -34,7 +34,7 @@ import {
 } from "@/content/site";
 import { settings } from "@/content/settings";
 import { track } from "@/lib/analytics";
-import { fxOn, onScroll } from "@/lib/fx";
+import { fxOn } from "@/lib/fx";
 import { href, tg } from "@/lib/paths";
 import type { Slide } from "./Viewer";
 import { dims, Icon, Img, Out, Shot, Thumb, VoicePlayer } from "./ui";
@@ -75,8 +75,8 @@ export function Clients() {
   return (
     <section id="clients" className="block clients">
       <div className="rail">
-        <h2 className="t1 rv">С кем я работал</h2>
-        <ul className="stars rv">
+        <h2 className="t1">С кем я работал</h2>
+        <ul className="stars">
           {clients.map((c) => (
             <li key={c.name}>
               <PersonCard p={c} />
@@ -101,7 +101,7 @@ export function People() {
   const { ref, go } = useStrip(1);
   return (
     <div className="people">
-      <h3 className="t2 rv">{alsoWorked.title}</h3>
+      <h3 className="t2">{alsoWorked.title}</h3>
       <SwipeHint />
       <div className="strip-wrap">
         <div
@@ -145,8 +145,8 @@ function StripBar() {
 export function Brands() {
   return (
     <div className="brands">
-      <h3 className="t2 rv">{brands.title}</h3>
-      <ul className="logos rv">
+      <h3 className="t2">{brands.title}</h3>
+      <ul className="logos">
         {brands.items.map((b) => (
           <li key={b.name}>
             {b.logo && (
@@ -212,7 +212,7 @@ function Accent({ text, part }: { text: string; part: string }) {
 
 function Tiles({ c, className = "" }: { c: MainCase; className?: string }) {
   return (
-    <ul className={`tiles rv ${className}`}>
+    <ul className={`tiles ${className}`}>
       {c.tiles!.map((t) => (
         <li key={t.label} className="card">
           <b className="num">{t.value}</b>
@@ -321,37 +321,41 @@ const proofThumbs = [
 export function Growth() {
   const col = useRef<HTMLDivElement>(null);
   const num = useRef<HTMLElement>(null);
-  // Столбец растёт вместе с прокруткой и обратно уже не опускается
+  // График показался: столбец сам дорастает до конца. От прокрутки не зависит,
+  // иначе промежуточное число выглядит как настоящий результат
   useEffect(() => {
     if (!fxOn()) return;
     const el = col.current!;
     const label = num.current!;
     const plot = el.parentElement!;
+    // Уже на экране или выше: показываем готовым, без обнуления на глазах
+    if (plot.getBoundingClientRect().top < innerHeight) return;
     const full = label.textContent!;
-    let now = 0;
-    let goal = 0;
     let raf = 0;
-    const paint = () => {
-      raf = 0;
-      now += (goal - now) * 0.12;
-      if (goal - now < 0.004) now = goal;
-      el.style.setProperty("--g", String(now));
-      label.textContent = now === 1 ? full : `${Math.round(15 + 715 * now)} тыс.`;
-      if (now === 1) {
-        el.classList.add("grown");
-        off();
-      } else if (now < goal) raf = requestAnimationFrame(paint);
+    const paint = (k: number) => {
+      el.style.setProperty("--g", String(k));
+      label.textContent = k === 1 ? full : `${Math.round(15 + 715 * k)} тыс.`;
     };
-    paint();
-    const off = onScroll(() => {
-      const r = plot.getBoundingClientRect();
-      const from = innerHeight * 0.8;
-      const to = innerHeight * 0.3;
-      goal = Math.max(goal, Math.min(1, Math.max(0, (from - r.top) / (from - to))));
-      if (goal > now) raf ||= requestAnimationFrame(paint);
-    });
+    paint(0);
+    const io = new IntersectionObserver(
+      ([e]) => {
+        if (!e.isIntersecting) return;
+        io.disconnect();
+        const t0 = performance.now();
+        const step = (t: number) => {
+          const k = Math.min(1, Math.max(0, (t - t0) / 1300));
+          paint(1 - (1 - k) ** 3);
+          if (k < 1) raf = requestAnimationFrame(step);
+          else el.classList.add("grown");
+        };
+        raf = requestAnimationFrame(step);
+      },
+      // Сверху запас: быстро пролистали мимо, график всё равно дорастёт
+      { rootMargin: "99999px 0px -22% 0px" },
+    );
+    io.observe(plot);
     return () => {
-      off();
+      io.disconnect();
       cancelAnimationFrame(raf);
       label.textContent = full;
       el.style.removeProperty("--g");
@@ -422,13 +426,7 @@ export function MyWords({ text }: { text: string[] }) {
       </figcaption>
       <blockquote>
         {text.map((t) => (
-          <p key={t}>
-            {t.split(" ").map((w, i) => (
-              <span key={i} className="w">
-                {i ? ` ${w}` : w}
-              </span>
-            ))}
-          </p>
+          <p key={t}>{t}</p>
         ))}
       </blockquote>
     </figure>
@@ -481,7 +479,7 @@ export function Flagship() {
               <span className="muted">{v.role}</span>
             </span>
           </p>
-          <h2 className="t1 rv">
+          <h2 className="t1">
             <Accent text={v.title!} part="730 тыс." />
           </h2>
         </header>
@@ -509,7 +507,7 @@ export function Flagship() {
 
         <MyWords text={v.story!} />
 
-        <h3 className="t2 flag-sub rv">Как изменились ролики</h3>
+        <h3 className="t2 flag-sub">Как изменились ролики</h3>
         <p className="muted flag-note">
           Первый вышел до нашей работы, остальные уже делали вместе с Игорем
         </p>
@@ -559,7 +557,7 @@ export function MoreCases() {
   return (
     <section id="more-cases" className="block cases">
       <div className="rail">
-        <h2 className="t1 rv">Другие кейсы</h2>
+        <h2 className="t1">Другие кейсы</h2>
 
         <article id={g.id} className="case">
           <CaseHead c={g} />
@@ -583,7 +581,7 @@ export function MoreCases() {
 
         <article id={b.id} className="case">
           <CaseHead c={b} />
-          <div className="money rv">
+          <div className="money">
             <p>Пока мы работали над блогом, Паша поднял стоимость часа консультации</p>
             <div className="card">
               <small>Было</small>
@@ -656,7 +654,7 @@ export function Services() {
   return (
     <section id="services" className="block services" ref={seen}>
       <div className="rail">
-        <h2 className="t1 rv">Форматы сотрудничества</h2>
+        <h2 className="t1">Форматы сотрудничества</h2>
         <div className="service-main" id={main.id}>
           <div>
             <p className="when">{main.when}</p>
@@ -794,7 +792,7 @@ export function Projects({ all = false }: { all?: boolean }) {
   return (
     <section id="projects" className="block projects">
       <div className="rail">
-        <h2 className="t1 rv">{all ? "Проекты" : "Ещё результаты"}</h2>
+        <h2 className="t1">{all ? "Проекты" : "Ещё результаты"}</h2>
         <div className="project-grid">
           {first.map((p) => (
             <ProjectCard key={p.id} p={p} full={all} />
@@ -1006,7 +1004,7 @@ export function Works() {
   return (
     <section id="works" className="block works" ref={seen}>
       <div className="rail strip-head">
-        <h2 className="t1 rv">Примеры работ</h2>
+        <h2 className="t1">Примеры работ</h2>
       </div>
       <div className="timeline">
         <div className="film" ref={ref} tabIndex={0} role="group" aria-label="Лента видеоработ">
@@ -1091,7 +1089,7 @@ export function Reviews() {
   return (
     <section id="reviews" className="block reviews" ref={seen}>
       <div className="rail strip-head">
-        <h2 className="t1 rv">Что говорят клиенты</h2>
+        <h2 className="t1">Что говорят клиенты</h2>
       </div>
       <SwipeHint />
       <div className="strip-wrap">
@@ -1104,7 +1102,7 @@ export function Reviews() {
         <StripBar />
       </div>
       <div className="kwork">
-        <h3 className="t2 rail rv">И ещё 1800+ отзывов на Kwork</h3>
+        <h3 className="t2 rail">И ещё 1800+ отзывов на Kwork</h3>
         <div className="strip-wrap">
           <div
             className="kwork-strip"
@@ -1146,7 +1144,7 @@ export function Process() {
   return (
     <section className="block process">
       <div className="rail">
-        <h2 className="t1 rv">{process.title}</h2>
+        <h2 className="t1">{process.title}</h2>
         <p className="lead">{process.lead}</p>
         <ol>
           {process.steps.map((s) => (
@@ -1167,7 +1165,7 @@ export function Backstage({ only }: { only?: number[] }) {
   return (
     <section className="block shots">
       <div className="rail">
-        <h2 className="t1 rv">{backstage.title}</h2>
+        <h2 className="t1">{backstage.title}</h2>
         <ul className={`backstage ${only ? "in-row" : ""}`}>
           {items.map((x) => (
             <li key={x.src} style={{ "--ar": x.ratio } as CSSProperties}>
@@ -1185,7 +1183,7 @@ export function Faq({ items, title = "Вопросы и ответы" }: { items
   return (
     <section id="faq" className="block faq">
       <div className="rail">
-        <h2 className="t1 rv">{title}</h2>
+        <h2 className="t1">{title}</h2>
         <div className="card faq-card">
           {items.map((f) => (
             <details key={f.q} data-group="faq">

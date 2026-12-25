@@ -493,7 +493,7 @@ for (const [name, size] of [
   ["телефон", PHONE],
   ["компьютер", DESK],
 ])
-  test(`Движение, ${name}: всё прилетело на место, график дорос, цитата загорелась`, async () => {
+  test(`Движение, ${name}: всё прилетело на место, график дорос`, async () => {
     const page = await open("", { size });
     const end = await page.evaluate(async () => {
       for (let y = 0; y < document.documentElement.scrollHeight; y += innerHeight * 0.6) {
@@ -506,7 +506,6 @@ for (const [name, size] of [
         hidden: [...document.querySelectorAll("[data-fly]")]
           .filter(shown)
           .map((e) => e.outerHTML.slice(0, 90)),
-        dim: document.querySelectorAll(".w:not(.lit)").length,
         num: document.querySelector(".col.to .num").textContent,
         gap: Math.abs(
           document.querySelector(".col.to i").getBoundingClientRect().bottom -
@@ -515,7 +514,6 @@ for (const [name, size] of [
       };
     });
     assert.deepEqual(end.hidden, [], "карточки остались невидимыми");
-    assert.equal(end.dim, 0, "цитата осталась тусклой");
     assert.equal(end.num, "730+ тыс.");
     assert.ok(end.gap < 2, `столбец не стоит на нуле: ${end.gap}px`);
     assert.deepEqual(page.errors, []);
@@ -527,7 +525,37 @@ test("Уменьшить движение: ничего не прячется и
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.reload();
   await page.waitForTimeout(500);
-  assert.equal(await page.locator("[data-fly], .dim, .loop").count(), 0);
+  assert.equal(await page.locator("[data-fly], .sparks.on, .loop").count(), 0);
   assert.equal(await page.locator(".col.to .num").textContent(), "730+ тыс.");
   await page.done();
+});
+
+test("График Воронцова: остановились на полпути, всё равно дорастает до 730+", async () => {
+  const page = await open("", { size: PHONE });
+  await page.evaluate(() => {
+    const p = document.querySelector(".plot").getBoundingClientRect();
+    scrollTo({ top: p.top + scrollY - innerHeight * 0.7, behavior: "instant" });
+  });
+  await page.waitForTimeout(1900);
+  assert.equal(await page.locator(".col.to .num").textContent(), "730+ тыс.");
+  await page.done();
+});
+
+test("Шапка: кнопка «Обсудить проект», меню не сплющено", async () => {
+  for (const width of [320, 360, 390, 768, 1010, 1366])
+    for (const slug of ["", "cases/igor-vorontsov/"]) {
+      const page = await open(slug, { size: { width, height: 740 }, phone: width < 1000 });
+      assert.equal((await page.locator(".header-cta").textContent()).trim(), "Обсудить проект");
+      const boxes = await page.evaluate(() =>
+        [...document.querySelectorAll(".header-row > *")]
+          .map((e) => ({ c: e.className, l: e.getBoundingClientRect() }))
+          .filter((x) => x.l.width)
+          .map((x) => ({ c: x.c, left: x.l.left, right: x.l.right, w: x.l.width })),
+      );
+      boxes.slice(1).forEach((b, i) => assert.ok(b.left >= boxes[i].right, `${width}: наезжает`));
+      const burger = boxes.find((b) => b.c === "burger");
+      if (burger) assert.ok(burger.w >= 40, `${width}: меню ${burger.w}px`);
+      assert.ok(boxes.at(-1).right <= width, `${width}: вылезает`);
+      await page.done();
+    }
 });

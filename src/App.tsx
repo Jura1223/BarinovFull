@@ -151,7 +151,7 @@ function ServiceView({ page: p }: { page: ServicePage }) {
       {p.range && (
         <section className="block">
           <div className="rail">
-            <h2 className="t1 rv">{p.range.title}</h2>
+            <h2 className="t1">{p.range.title}</h2>
             <ul className="range">
               {p.range.items.map((r) => (
                 <li key={r.t}>
@@ -184,7 +184,7 @@ function ServiceView({ page: p }: { page: ServicePage }) {
       {p.start && (
         <section className="block process">
           <div className="rail">
-            <h2 className="t1 rv">{p.start.title}</h2>
+            <h2 className="t1">{p.start.title}</h2>
             <ol className="four">
               {p.start.items.map((s) => (
                 <li key={s.t} className="card">
@@ -199,7 +199,7 @@ function ServiceView({ page: p }: { page: ServicePage }) {
 
       <section className="block services">
         <div className="rail">
-          <h2 className="t1 rv">{p.includes.title}</h2>
+          <h2 className="t1">{p.includes.title}</h2>
           <dl className="includes">
             {p.includes.items.map((i) => (
               <div key={i.t} className="sheet">
@@ -218,7 +218,7 @@ function ServiceView({ page: p }: { page: ServicePage }) {
       {p.demo && (
         <section className="block">
           <div className="rail">
-            <h2 className="t1 rv">{p.demo.title}</h2>
+            <h2 className="t1">{p.demo.title}</h2>
             <p className="lead demo-note">{p.demo.note}</p>
             <ul className="demo">
               {p.demo.sheets.map((d) => (
@@ -246,7 +246,7 @@ function ServiceView({ page: p }: { page: ServicePage }) {
 
       <section className="block">
         <div className="rail">
-          <h2 className="t1 rv">{p.cases.title}</h2>
+          <h2 className="t1">{p.cases.title}</h2>
           <CaseLinks items={p.cases.items} />
         </div>
       </section>
@@ -337,7 +337,7 @@ function About() {
 
       <section className="block">
         <div className="rail">
-          <h2 className="t1 rv">Главные кейсы</h2>
+          <h2 className="t1">Главные кейсы</h2>
           <CaseLinks items={[...servicePages[0].cases.items, daryaCase]} />
         </div>
       </section>
@@ -353,7 +353,7 @@ function About() {
 
       <section className="block services">
         <div className="rail">
-          <h2 className="t1 rv">{a.problems.title}</h2>
+          <h2 className="t1">{a.problems.title}</h2>
           <dl className="pairs">
             {a.problems.pairs.map(([q, w]) => (
               <div key={q} className="sheet">

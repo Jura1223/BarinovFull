@@ -1,4 +1,5 @@
-import type { CSSProperties } from "react";
+import { useRef, type CSSProperties } from "react";
+import { useHeroMotion } from "@/lib/fx";
 import { drafts, hero } from "@/content/site";
 import { Icon, TgButton } from "./ui";
 
@@ -6,8 +7,12 @@ import { Icon, TgButton } from "./ui";
 const ARC = "M475 946 A436 436 0 0 0 475 74";
 
 export function Hero() {
+  const box = useRef<HTMLElement>(null);
+  const sparks = useRef<HTMLCanvasElement>(null);
+  useHeroMotion(box, sparks);
   return (
-    <section className="hero">
+    <section className="hero" ref={box}>
+      <canvas className="sparks" ref={sparks} aria-hidden />
       <div className="rail hero-grid">
         <div className="portrait">
           <picture>

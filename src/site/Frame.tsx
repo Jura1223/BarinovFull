@@ -2,7 +2,7 @@ import { Fragment, useEffect, useRef, useState, type ReactNode } from "react";
 import { contacts, drafts, finalCta, agentNote, metaNote, photoNotes } from "@/content/site";
 import { settings } from "@/content/settings";
 import { track } from "@/lib/analytics";
-import { useReveal } from "@/lib/fx";
+import { useMotion } from "@/lib/fx";
 import { href } from "@/lib/paths";
 import { ViewerProvider } from "./Viewer";
 import { contactLinks, Icon, TgButton } from "./ui";
@@ -26,7 +26,7 @@ export function Frame({
   children: ReactNode;
   contactDraft?: string;
 }) {
-  useReveal();
+  useMotion();
   useHashInDetails();
   useSmoothDetails();
   return (
@@ -131,7 +131,7 @@ function Header({ slug }: { slug: string }) {
           ))}
         </nav>
         <TgButton goal="tg_header" draft={drafts.project} kind="ghost" className="header-cta">
-          <span className="only-wide">Связаться в&nbsp;</span>Telegram
+          Обсудить проект
         </TgButton>
         <button
           ref={burger}
