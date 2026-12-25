@@ -334,7 +334,8 @@ export function Growth() {
     let raf = 0;
     const paint = (k: number) => {
       el.style.setProperty("--g", String(k));
-      label.textContent = k === 1 ? full : `${Math.round(15 + 715 * k)} тыс.`;
+      const n = Math.round(15 + 715 * k);
+      label.textContent = n >= 730 ? full : `${n} тыс.`;
     };
     paint(0);
     const io = new IntersectionObserver(

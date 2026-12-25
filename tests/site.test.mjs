@@ -534,6 +534,11 @@ test("Уменьшить движение: ничего не прячется и
 
 test("График Воронцова: остановились на полпути, всё равно дорастает до 730+", async () => {
   const page = await open("", { size: PHONE });
+  // Скрипт включился и шрифт загрузился: дальше страница не сдвигается
+  await page.waitForFunction(
+    () => document.querySelector(".col.to").style.getPropertyValue("--g") === "0",
+  );
+  await page.evaluate(() => document.fonts.ready);
   await page.evaluate(() => {
     const p = document.querySelector(".plot").getBoundingClientRect();
     scrollTo({ top: p.top + scrollY - innerHeight * 0.7, behavior: "instant" });
