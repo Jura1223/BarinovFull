@@ -543,8 +543,14 @@ test("График Воронцова: остановились на полпу�
     const p = document.querySelector(".plot").getBoundingClientRect();
     scrollTo({ top: p.top + scrollY - innerHeight * 0.7, behavior: "instant" });
   });
-  await page.waitForTimeout(1900);
-  assert.equal(await page.locator(".col.to .num").textContent(), "730+ тыс.");
+  // Больше не прокручиваем: столбец обязан дорасти сам и там остаться
+  const num = () => page.locator(".col.to .num").textContent();
+  await page.waitForFunction(() => document.querySelector(".col.to.grown"), null, {
+    timeout: 6000,
+  });
+  assert.equal(await num(), "730+ тыс.");
+  await page.waitForTimeout(500);
+  assert.equal(await num(), "730+ тыс.");
   await page.done();
 });
 
